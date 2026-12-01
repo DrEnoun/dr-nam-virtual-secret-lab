@@ -1,12 +1,15 @@
 // Bonus game — Bacteria Sorting: pinch a bacteria card and drop it in the right bin
 // (or shoot / tap a card, then shoot / tap a bin). Three rounds: shape, Gram stain, helpful or harmful.
 import { makeDraggable } from '../../drag.js';
-import { cells } from './art.js';
+import { micrograph } from './micro.js';
 
 const SP = {
   staph: { n: 'Staphylococcus aureus', s: 'c', g: '+', a: 'cluster', h: 'bad', w: ['jangkitan kulit', 'skin infections'] },
   strep: { n: 'Streptococcus pyogenes', s: 'c', g: '+', a: 'chain', h: 'bad', w: ['sakit tekak', 'sore throat'] },
   neis: { n: 'Neisseria meningitidis', s: 'c', g: '-', a: 'pair' },
+  sepi: { n: 'Staphylococcus epidermidis', s: 'c', g: '+', a: 'cluster' },
+  smut: { n: 'Streptococcus mutans', s: 'c', g: '+', a: 'chain' },
+  pneumo: { n: 'Streptococcus pneumoniae', s: 'c', g: '+', a: 'pair' },
   ecoli: { n: 'Escherichia coli', s: 'b', g: '-', a: 'rod' },
   lacto: { n: 'Lactobacillus', s: 'b', g: '+', a: 'chain', h: 'good', w: ['dalam yogurt', 'in yogurt'] },
   bsub: { n: 'Bacillus subtilis', s: 'b', g: '+', a: 'rod' },
@@ -27,6 +30,10 @@ const ROUNDS = [
     bins: [['c', ['Kokus (bulat)', 'Coccus (round)']], ['b', ['Basilus (rod)', 'Bacillus (rod)']], ['s', ['Spirilum (lingkaran)', 'Spirillum (spiral)']]],
     ids: ['staph', 'strep', 'neis', 'ecoli', 'lacto', 'bsub', 'hpy', 'campy', 'spir'],
     hint: ['Lihat bentuknya semula: bulat, rod atau lingkaran?', 'Look at the shape again: round, rod or spiral?'] },
+  { key: 'a', q: ['Isih ikut SUSUNAN kokus', 'Sort the cocci by ARRANGEMENT'],
+    bins: [['cluster', ['Staphylo- (kelompok anggur)', 'Staphylo- (grape clusters)']], ['chain', ['Strepto- (rantai)', 'Strepto- (chains)']], ['pair', ['Diplo- (berpasangan)', 'Diplo- (pairs)']]],
+    ids: ['staph', 'sepi', 'strep', 'smut', 'neis', 'pneumo'],
+    hint: ['Lihat cara sel bersusun: kelompok, rantai panjang, atau dua-dua?', 'Look at how the cells are arranged: bunches, long chains, or twos?'] },
   { key: 'g', q: ['Isih ikut PEWARNAAN GRAM', 'Sort by GRAM STAIN'],
     bins: [['+', ['Gram + (ungu)', 'Gram + (purple)']], ['-', ['Gram − (merah jambu)', 'Gram − (pink)']]],
     ids: ['staph', 'strep', 'lacto', 'clos', 'ecoli', 'salm', 'pseu', 'hpy'],
@@ -49,12 +56,13 @@ export function sorting(body, A) {
     let picked = null, placed = 0;
     body.innerHTML = `
       <div class="mm-hud glass"><span class="tag">${T(['Pusingan', 'Round'])} ${r + 1} / ${ROUNDS.length}</span><b class="mm-bq">${T(R.q)}</b></div>
-      ${says(T(['<b>Cubit</b> kad bakteria, bawa ke tong yang betul, dan <b>buka tangan</b>. (Atau tembak / ketuk kad, kemudian tembak / ketuk tong.)', '<b>Pinch</b> a bacteria card, carry it to the right bin and <b>open your hand</b>. (Or shoot / tap a card, then shoot / tap a bin.)']))}
+      ${says(T(['Ini gambar mikroskop sebenar-rupa (1000×). Nama bakteria tersembunyi — <b>perhatikan gambarnya!</b> <b>Cubit</b> kad, bawa ke tong yang betul, dan <b>buka tangan</b>. (Atau tembak / ketuk kad, kemudian tong.)', 'These look like real microscope pictures (1000×). The names are hidden — <b>study the picture!</b> <b>Pinch</b> a card, carry it to the right bin and <b>open your hand</b>. (Or shoot / tap a card, then a bin.)']))}
       <div class="mm-cards">${shuffle(R.ids).map(id => {
         const b = SP[id];
-        return `<div class="mm-cslot"><button class="mm-bcard" data-target data-id="${id}">${cells(b.s, b.g, b.a)}<i>${b.n}</i>${R.key === 'h' ? `<small>${T(b.w)}</small>` : ''}</button></div>`; }).join('')}</div>
+        return `<div class="mm-cslot"><button class="mm-bcard" data-target data-id="${id}"><canvas class="mm-micro" aria-label="micrograph"></canvas>${R.key === 'h' ? `<i>${b.n}</i><small>${T(b.w)}</small>` : `<i class="mm-hidden">? ? ?</i>`}</button></div>`; }).join('')}</div>
       <div class="mm-bins">${R.bins.map(([v, lab]) => `<button class="mm-bin sticker" data-target data-v="${v}"><b>${T(lab)}</b><span class="mm-bin__list"></span></button>`).join('')}</div>`;
     A.guardLogos(body);
+    body.querySelectorAll('.mm-bcard').forEach(card => micrograph(card.querySelector('canvas'), card.dataset.id, Math.floor(Math.random() * 1e6)));
 
     const binAt = (x, y) => [...body.querySelectorAll('.mm-bin')].find(b => { const rr = b.getBoundingClientRect(); return x >= rr.left && x <= rr.right && y >= rr.top && y <= rr.bottom; });
     const reset = c => { c.style.left = '0px'; c.style.top = '0px'; };
