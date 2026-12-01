@@ -177,3 +177,12 @@
 .mm-parts { display: flex; flex-wrap: wrap; gap: 8px; }
 .mm-pchip { font-size: max(14px, calc(var(--u) * 1.6)); padding: 4px 12px; border-radius: var(--radius-pill); border: 2px dashed var(--glass-edge); }
 .mm-pchip.is-seen { border-style: solid; border-color: var(--spark-400); color: var(--ink-deep); }
+
+/* Helpful / harmful round: bigger names and clues so they read from a distance */
+.mm-cards--clue { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.mm-cards--clue .mm-cslot { aspect-ratio: auto; min-height: 0; height: 212px; }
+.mm-cards--clue .mm-micro { aspect-ratio: 16 / 9; }
+.mm-cards--clue .mm-bcard { gap: 4px; padding: 8px; }
+.mm-cards--clue .mm-bcard i { font-size: max(17px, calc(var(--u) * 2.1)); }
+.mm-cards--clue .mm-bcard small { font-family: var(--font-display); font-weight: 800; font-size: max(17px, calc(var(--u) * 2.2)); line-height: 1.15; color: #0d5c63; background: #d4ff3a; border: 2px solid var(--sticker-ink); border-radius: var(--radius-pill); padding: 2px 12px; }
+.mm-bin b { font-size: max(20px, calc(var(--u) * 2.8)) !important; }

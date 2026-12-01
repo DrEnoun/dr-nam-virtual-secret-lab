@@ -57,8 +57,8 @@ export function sorting(body, A) {
     let picked = null, placed = 0;
     body.innerHTML = `
       <div class="mm-hud glass"><span class="tag">${T(['Pusingan', 'Round'])} ${r + 1} / ${ROUNDS.length}</span><b class="mm-bq">${T(R.q)}</b></div>
-      ${says(T(['Lihat gambar mikroskop ini. Nama bakteria tersembunyi — <b>perhatikan gambarnya!</b> <b>Cubit</b> kad, bawa ke tong yang betul, dan <b>buka tangan</b>. (Atau tembak / ketuk kad, kemudian tong.)', 'Study these microscope pictures. The names are hidden — <b>study the picture!</b> <b>Pinch</b> a card, carry it to the right bin and <b>open your hand</b>. (Or shoot / tap a card, then a bin.)']))}
-      <div class="mm-sortwrap"><div class="mm-cards">${shuffle(R.ids).map(id => {
+      ${says(R.key === 'h' ? T(['Baca nama dan petunjuk. Adakah bakteria ini <b>baik</b> atau <b>berbahaya</b>? <b>Cubit</b> kad dan bawa ke tong yang betul.', 'Read the name and the clue. Is this bacterium <b>helpful</b> or <b>harmful</b>? <b>Pinch</b> a card and carry it to the right bin.']) : T(['Lihat gambar mikroskop ini. Nama bakteria tersembunyi — <b>perhatikan gambarnya!</b> <b>Cubit</b> kad, bawa ke tong yang betul, dan <b>buka tangan</b>. (Atau tembak / ketuk kad, kemudian tong.)', 'Study these microscope pictures. The names are hidden — <b>study the picture!</b> <b>Pinch</b> a card, carry it to the right bin and <b>open your hand</b>. (Or shoot / tap a card, then a bin.)']))}
+      <div class="mm-sortwrap"><div class="mm-cards${R.key === 'h' ? ' mm-cards--clue' : ''}">${shuffle(R.ids).map(id => {
         const b = SP[id];
         return `<div class="mm-cslot"><button class="mm-bcard" data-target data-id="${id}">${R.view === 'stain' ? '<canvas class="mm-micro" aria-label="stained slide"></canvas>' : `<img class="mm-micro" src="data/microbe/${id}.jpg" alt="" draggable="false">`}${R.key === 'h' ? `<i>${b.n}</i><small>${T(b.w)}</small>` : `<i class="mm-hidden">? ? ?</i>`}</button></div>`; }).join('')}</div>
       <div class="mm-bins">${R.bins.map(([v, lab]) => `<button class="mm-bin sticker" data-target data-v="${v}"><b>${T(lab)}</b><span class="mm-bin__list"></span></button>`).join('')}</div></div>`;
