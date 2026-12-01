@@ -1,0 +1,166 @@
+{
+  "_note": "3D Bacteria Lab (Microbe Mission bonus). Text is [BM, English]. Models: data/microbe/models/ (credits below and in data/microbe/models/CREDITS.md).",
+  "gramColour": { "+": "#7b3fb0", "-": "#ff5c93", "n": "#7fd6c2" },
+  "shapes": [
+    {
+      "id": "coccus", "model": "coccus", "layout": "single", "gram": "+",
+      "n": ["Kokus", "Coccus"],
+      "like": ["Bulat seperti bola kecil.", "Round, like a tiny ball."],
+      "ex": ["Contoh: Micrococcus (Gram +)", "Example: Micrococcus (Gram +)"],
+      "size": ["Kira-kira 1 µm lebar — 1,000 boleh berbaris di atas 1 mm!", "About 1 µm wide — 1,000 of them can line up across 1 mm!"]
+    },
+    {
+      "id": "diplococcus", "model": "coccus", "layout": "pair", "gram": "-",
+      "n": ["Diplokokus", "Diplococcus"],
+      "like": ["Dua bola yang berpasangan, seperti dua kawan baik berpegangan tangan.", "Two balls in a pair, like two best friends holding hands."],
+      "ex": ["Contoh: Neisseria gonorrhoeae (Gram −), Streptococcus pneumoniae (Gram +)", "Examples: Neisseria gonorrhoeae (Gram −), Streptococcus pneumoniae (Gram +)"],
+      "size": ["Sel membahagi sekali, kemudian kekal melekat berdua.", "The cell divides once, then the two stay stuck together."]
+    },
+    {
+      "id": "streptococcus", "model": "coccus", "layout": "chain", "gram": "+",
+      "n": ["Streptokokus", "Streptococcus"],
+      "like": ["Rantai bola, seperti seutas manik atau rantai mutiara.", "A chain of balls, like a string of beads or a pearl necklace."],
+      "ex": ["Contoh: Streptococcus pyogenes — sakit tekak (Gram +)", "Example: Streptococcus pyogenes — strep throat (Gram +)"],
+      "size": ["Sel membahagi ke satu arah sahaja, jadi ia membentuk rantai.", "The cells divide in one direction only, so they form a chain."]
+    },
+    {
+      "id": "staphylococcus", "model": "coccus", "layout": "cluster", "gram": "+",
+      "n": ["Stafilokokus", "Staphylococcus"],
+      "like": ["Kelompok bola, seperti setangkai buah anggur.", "A clump of balls, like a bunch of grapes."],
+      "ex": ["Contoh: Staphylococcus aureus — jangkitan kulit (Gram +)", "Example: Staphylococcus aureus — skin infections (Gram +)"],
+      "size": ["Sel membahagi ke banyak arah secara rawak, jadi ia berkelompok.", "The cells divide in many random directions, so they clump."]
+    },
+    {
+      "id": "tetrad", "model": "coccus", "layout": "tetrad", "gram": "+",
+      "n": ["Tetrad", "Tetrad"],
+      "like": ["Empat bola dalam segi empat, seperti empat kerusi di meja segi empat.", "Four balls in a square, like four chairs around a square table."],
+      "ex": ["Contoh: Micrococcus luteus (Gram +)", "Example: Micrococcus luteus (Gram +)"],
+      "size": ["Sel membahagi dalam dua arah yang bersilang.", "The cells divide in two crossing directions."]
+    },
+    {
+      "id": "sarcina", "model": "coccus", "layout": "cube", "gram": "+",
+      "n": ["Sarsina", "Sarcina"],
+      "like": ["Lapan bola dalam kiub, seperti kotak telur yang disusun dua tingkat.", "Eight balls in a cube, like an egg box stacked two layers high."],
+      "ex": ["Contoh: Sarcina ventriculi (Gram +)", "Example: Sarcina ventriculi (Gram +)"],
+      "size": ["Sel membahagi dalam tiga arah: kiri-kanan, atas-bawah, depan-belakang.", "The cells divide in three directions: left-right, up-down, front-back."]
+    },
+    {
+      "id": "bacillus", "model": "rod", "layout": "single", "gram": "-",
+      "n": ["Basilus (rod)", "Bacillus (rod)"],
+      "like": ["Berbentuk rod, seperti kapsul ubat atau sosej kecil.", "Rod-shaped, like a medicine capsule or a little sausage."],
+      "ex": ["Contoh: Escherichia coli (Gram −), Bacillus subtilis (Gram +)", "Examples: Escherichia coli (Gram −), Bacillus subtilis (Gram +)"],
+      "size": ["E. coli: kira-kira 1 µm lebar dan 2 µm panjang.", "E. coli: about 1 µm wide and 2 µm long."]
+    },
+    {
+      "id": "coccobacillus", "model": "rod", "layout": "short", "gram": "-",
+      "n": ["Kokobasilus", "Coccobacillus"],
+      "like": ["Rod yang sangat pendek — hampir bulat, seperti sebiji telur.", "A very short rod — almost round, like an egg."],
+      "ex": ["Contoh: Haemophilus influenzae (Gram −)", "Example: Haemophilus influenzae (Gram −)"],
+      "size": ["Di bawah mikroskop, ia mudah disangka kokus. Lihat betul-betul!", "Under the microscope it is easy to mistake for a coccus. Look closely!"]
+    },
+    {
+      "id": "streptobacillus", "model": "rod", "layout": "rodchain", "gram": "+",
+      "n": ["Streptobasilus", "Streptobacillus"],
+      "like": ["Rantai rod, seperti gerabak kereta api.", "A chain of rods, like the carriages of a train."],
+      "ex": ["Contoh: Bacillus anthracis (Gram +)", "Example: Bacillus anthracis (Gram +)"],
+      "size": ["Rod membahagi hujung ke hujung dan kekal bersambung.", "The rods divide end to end and stay joined."]
+    },
+    {
+      "id": "vibrio", "model": "vibrio", "layout": "single", "gram": "-",
+      "n": ["Vibrio", "Vibrio"],
+      "like": ["Rod yang bengkok, seperti tanda koma atau pisang.", "A curved rod, like a comma or a banana."],
+      "ex": ["Contoh: Vibrio cholerae — penyakit taun (Gram −)", "Example: Vibrio cholerae — cholera (Gram −)"],
+      "size": ["Kira-kira 0.3 µm lebar dan 1.3 µm panjang.", "About 0.3 µm wide and 1.3 µm long."]
+    },
+    {
+      "id": "spirillum", "model": "spiral", "layout": "single", "gram": "-",
+      "n": ["Spirilum", "Spirillum"],
+      "like": ["Lingkaran yang keras, seperti pembuka gabus (corkscrew).", "A stiff spiral, like a corkscrew."],
+      "ex": ["Contoh: Spirillum volutans, Campylobacter (Gram −)", "Examples: Spirillum volutans, Campylobacter (Gram −)"],
+      "size": ["Ia berenang dengan flagela di hujungnya.", "It swims with flagella at its ends."]
+    },
+    {
+      "id": "spirochete", "model": "spirochete", "layout": "single", "gram": "-",
+      "n": ["Spiroket", "Spirochete"],
+      "like": ["Lingkaran yang panjang, nipis dan lembut, seperti spring mainan yang boleh meliuk.", "A long, thin, bendy spiral, like a toy spring that can wiggle."],
+      "ex": ["Contoh: Treponema pallidum — sifilis, Borrelia — penyakit Lyme (Gram −)", "Examples: Treponema pallidum — syphilis, Borrelia — Lyme disease (Gram −)"],
+      "size": ["Sangat nipis, jadi selalunya sukar dilihat dengan pewarnaan Gram.", "Very thin, so it is often hard to see with a Gram stain."]
+    }
+  ],
+  "walls": {
+    "+": {
+      "file": "wall-gram-positive.glb",
+      "n": ["Dinding sel Gram +", "Gram + cell wall"],
+      "intro": ["Dinding Gram + ada <b>satu</b> membran dan lapisan peptidoglikan yang <b>sangat tebal</b>.", "A Gram + wall has <b>one</b> membrane and a <b>very thick</b> peptidoglycan layer."],
+      "parts": [
+        { "id": "teichoic", "mesh": ["teichoic"], "c": "#ffbe0b",
+          "n": ["Asid teikoik", "Teichoic acids"],
+          "f": ["Rantai panjang yang menembusi dinding, seperti pancang khemah. Ia membantu memegang dinding dan melekat pada permukaan.", "Long chains that poke through the wall, like tent pegs. They help hold the wall together and stick to surfaces."] },
+        { "id": "pg", "mesh": ["pg"], "c": "#8e44c9",
+          "n": ["Peptidoglikan (tebal)", "Peptidoglycan (thick)"],
+          "f": ["Lapisan tebal seperti span yang tebal. Ia memerangkap pewarna ungu, jadi Gram + kekal UNGU. Penisilin merosakkan lapisan ini.", "A thick layer, like a thick sponge. It traps the purple dye, so Gram + stays PURPLE. Penicillin damages this layer."] },
+        { "id": "cm", "mesh": ["head", "tail"], "c": "#ff4f9a",
+          "n": ["Membran sel", "Cell membrane"],
+          "f": ["Dua lapis fosfolipid, seperti sandwic: kepala suka air di luar, ekor takut air di tengah. Ia mengawal bahan masuk dan keluar.", "Two layers of phospholipids, like a sandwich: water-loving heads outside, water-fearing tails in the middle. It controls what goes in and out."] },
+        { "id": "mp", "mesh": ["protein"], "c": "#3a86ff",
+          "n": ["Protein membran", "Membrane proteins"],
+          "f": ["Pintu dan pam di dalam membran. Ia membawa makanan masuk dan sisa keluar.", "Doors and pumps in the membrane. They carry food in and waste out."] }
+      ]
+    },
+    "-": {
+      "file": "wall-gram-negative.glb",
+      "n": ["Dinding sel Gram −", "Gram − cell wall"],
+      "intro": ["Dinding Gram − ada <b>dua</b> membran dan lapisan peptidoglikan yang <b>nipis</b> di antaranya.", "A Gram − wall has <b>two</b> membranes with a <b>thin</b> peptidoglycan layer in between."],
+      "parts": [
+        { "id": "lps", "mesh": ["lps"], "c": "#ff9f1c",
+          "n": ["Lipopolisakarida (LPS)", "Lipopolysaccharide (LPS)"],
+          "f": ["Rantai gula di permukaan luar, seperti bulu-bulu kecil. Ia juga dipanggil endotoksin — ia boleh menyebabkan demam.", "Sugar chains on the outer surface, like tiny hairs. It is also called endotoxin — it can cause fever."] },
+        { "id": "om", "mesh": ["om_head", "om_tail"], "c": "#ff6b6b",
+          "n": ["Membran luar", "Outer membrane"],
+          "f": ["Lapisan tambahan seperti baju hujan. Ia menghalang banyak antibiotik. Alkohol melarutkannya semasa pewarnaan Gram.", "An extra layer, like a raincoat. It keeps many antibiotics out. Alcohol dissolves it during the Gram stain."] },
+        { "id": "porin", "mesh": ["om_protein"], "c": "#2ec4b6",
+          "n": ["Porin", "Porins"],
+          "f": ["Saluran kecil di membran luar, seperti tingkap. Molekul kecil boleh masuk melaluinya.", "Small channels in the outer membrane, like windows. Small molecules can pass through them."] },
+        { "id": "pg", "mesh": ["pg"], "c": "#f3a6c8",
+          "n": ["Periplasma + peptidoglikan nipis", "Periplasm + thin peptidoglycan"],
+          "f": ["Ruang di antara dua membran, dengan lapisan peptidoglikan yang nipis — seperti span yang nipis. Pewarna ungu mudah tercuci, jadi Gram − jadi MERAH JAMBU.", "The space between the two membranes, with a thin peptidoglycan layer — like a thin sponge. The purple dye washes out easily, so Gram − turns PINK."] },
+        { "id": "im", "mesh": ["im_head", "im_tail"], "c": "#ff4f9a",
+          "n": ["Membran dalam (membran sel)", "Inner (cell) membrane"],
+          "f": ["Dua lapis fosfolipid, seperti sandwic. Ia mengawal bahan masuk dan keluar dari sitoplasma.", "Two layers of phospholipids, like a sandwich. It controls what goes in and out of the cytoplasm."] },
+        { "id": "mp", "mesh": ["im_protein"], "c": "#3a86ff",
+          "n": ["Protein membran", "Membrane proteins"],
+          "f": ["Pintu dan pam di dalam membran dalam.", "Doors and pumps in the inner membrane."] }
+      ]
+    },
+    "compare": [
+      [["Ciri", "Feature"], ["Gram +", "Gram +"], ["Gram −", "Gram −"]],
+      [["Peptidoglikan", "Peptidoglycan"], ["Tebal (span tebal)", "Thick (thick sponge)"], ["Nipis (span nipis)", "Thin (thin sponge)"]],
+      [["Membran luar", "Outer membrane"], ["Tiada", "None"], ["Ada (baju hujan)", "Yes (a raincoat)"]],
+      [["Asid teikoik", "Teichoic acids"], ["Ada", "Yes"], ["Tiada", "None"]],
+      [["LPS (endotoksin)", "LPS (endotoxin)"], ["Tiada", "None"], ["Ada", "Yes"]],
+      [["Warna Gram", "Gram colour"], ["UNGU", "PURPLE"], ["MERAH JAMBU", "PINK"]]
+    ]
+  },
+  "stain": [
+    { "id": "cv", "c": "#5b2a86", "n": ["Kristal ungu", "Crystal violet"], "after": ["+", "+"],
+      "f": ["Pewarna utama. Semua sel jadi ungu — Gram + dan Gram −.", "The primary stain. Every cell turns purple — Gram + and Gram −."] },
+    { "id": "io", "c": "#9a5b13", "n": ["Iodin Gram", "Gram’s iodine"], "after": ["+", "+"],
+      "f": ["Mordan. Ia bergabung dengan pewarna ungu menjadi gumpalan besar, seperti mangga yang mengunci warna di dalam sel.", "The mordant. It joins the purple dye into big clumps, like a padlock that locks the colour inside the cell."] },
+    { "id": "al", "c": "#bfe0ea", "n": ["Alkohol", "Alcohol"], "after": ["+", "n"],
+      "f": ["Penyahwarna. Alkohol melarutkan membran luar Gram − (baju hujan) dan pewarna ungu tercuci dari span nipis. Span tebal Gram + mengecut dan memerangkap warna ungu.", "The decolouriser. Alcohol dissolves the Gram − outer membrane (the raincoat) and the purple washes out of the thin sponge. The thick Gram + sponge shrinks and traps the purple."] },
+    { "id": "sa", "c": "#e2457a", "n": ["Safranin", "Safranin"], "after": ["+", "-"],
+      "f": ["Pewarna balas. Sel Gram − yang kini tiada warna jadi MERAH JAMBU. Gram + kekal UNGU.", "The counterstain. The now-colourless Gram − cells turn PINK. Gram + stays PURPLE."] }
+  ],
+  "credits": [
+    { "file": "wall-gram-negative.glb", "id": "3DPX-010751", "title": "Gram Negative Cell Wall", "by": "A.C. Vinal, Wake Technical Community College", "license": "Public Domain", "url": "https://3d.nih.gov/entries/3DPX-010751",
+      "changes": ["Dibahagikan kepada bahagian berwarna.", "Split into coloured parts."] },
+    { "file": "wall-gram-positive.glb", "id": "3DPX-010752", "title": "Gram Positive Bacterial Cell Wall Model", "by": "A.C. Vinal, Wake Technical Community College", "license": "Public Domain", "url": "https://3d.nih.gov/entries/3DPX-010752",
+      "changes": ["Dibahagikan kepada bahagian berwarna.", "Split into coloured parts."] },
+    { "file": "coccus.glb", "id": "3DPX-017981", "title": "Coccus (S. aureus) Model - Part II", "by": "Manuela Alvarado", "license": "CC BY 4.0", "url": "https://3d.nih.gov/entries/3DPX-017981",
+      "changes": ["Tapak cetakan yang rata dibulatkan; saiz dan kedudukan diubah.", "Flat printing base rounded; resized and centred."] },
+    { "file": "rod.glb", "id": "3DPX-016304", "title": "Escherichia coli", "by": "J. Izard, T.K. Gerbaba and S.R.P. Yumul — The American Biology Teacher (2021) 83(3):188-190", "license": "CC BY-SA 4.0", "url": "https://3d.nih.gov/entries/3DPX-016304",
+      "changes": ["Permukaan dilicinkan mengikut garis tengah dan ketebalan model (nombor cetakan dibuang).", "Surface rebuilt smooth from the model's centre line and thickness (print number removed)."] },
+    { "file": "vibrio.glb", "id": "3DPX-016308", "title": "Vibrio cholerae", "by": "J. Izard, T.K. Gerbaba and S.R.P. Yumul — The American Biology Teacher (2021) 83(3):188-190", "license": "CC BY-SA 4.0", "url": "https://3d.nih.gov/entries/3DPX-016308",
+      "changes": ["Permukaan dilicinkan mengikut garis tengah dan ketebalan model (nombor cetakan dibuang).", "Surface rebuilt smooth from the model's centre line and thickness (print number removed)."] }
+  ]
+}

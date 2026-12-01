@@ -100,6 +100,19 @@ A target-practice game. Each round shows a prompt such as "Shoot the ionic compo
 
 In **2 Players** mode both players shoot the same bubbles (Player 2 uses the keyboard without a camera) and each keeps a score. Rounds live in `data/blaster/levels.json` (prompt in English and BM, a list of right targets and a list of decoys).
 
+## Microbe Mission — 3D Bacteria Lab (bonus game)
+
+Inside **Microbe Mission** (STEM Tour), the bonus game **3D Bacteria Lab** shows real 3D models from **NIH 3D**. Turn any model by pinching and moving your hand, or by dragging.
+
+| Tab | What students do |
+|---|---|
+| **Shapes** | See 12 shapes and arrangements in 3D: coccus, diplococcus, streptococcus, staphylococcus, tetrad, sarcina, bacillus, coccobacillus, streptobacillus, vibrio, spirillum and spirochete. The colour shows the Gram result (purple = Gram +, pink = Gram −), with an example and a simple picture to remember it ("a bunch of grapes"). |
+| **Cell walls** | Explore the Gram + and Gram − cell walls layer by layer (teichoic acids, thick or thin peptidoglycan, outer membrane, LPS, porins, membranes and proteins). Shoot or tap a layer to learn what it does, or **Compare both** side by side with a table. |
+| **Gram stain** | Add crystal violet, iodine, alcohol and safranin in order to 3D *Staphylococcus* and *E. coli* cells and watch the colours change, with the reason for each step. |
+| **Quiz** | 10 questions on the 3D models (5 shapes, 2 wall parts, 3 Gram stain questions). Scores up to 100 like the other missions. |
+
+All wording (BM and English) is in `data/microbe/lab3d.json`. The models are in `data/microbe/models/`; who made them and their licenses are listed in `data/microbe/models/CREDITS.md` and in the game under **3D model thanks**.
+
 ## Two-player mode (same screen)
 
 On the landing page choose **2 Players**, then a mode. Works in all three activities.
@@ -149,11 +162,12 @@ No build step: plain HTML, CSS and JavaScript modules. Serve the folder with any
 | `data/lewis/` | **Molecule data (JSON):** `elements.json`, `molecules.json`, `levels.json` |
 | `js/activities/blaster/`, `css/blaster.css`, `data/blaster/` | Atom Blaster shooting game (`levels.json` holds the rounds), tested by `node tools/test-blaster.mjs` |
 | `js/duo.js`, `js/duo-logic.js`, `css/duo.css` | Two-player mode: `duo-logic.js` (pure Race scoring and Co-op roles, tested by `node tools/test-duo.mjs`), `duo.js` (split screen, keyboard Player 2). Activities expose `ctx.duo` hooks |
+| `js/activities/microbe/lab3d.js`, `data/microbe/lab3d.json`, `data/microbe/models/` | 3D Bacteria Lab (Microbe Mission bonus): Three.js viewer, NIH 3D models (GLB, loaded with `vendor/three/addons/loaders/GLTFLoader.js`). Rebuild the models with `tools/prepare-nih-models.py` |
 | `js/activities/shooter/`, `data/shooter/` | Molecule Shooter and its question packs (JSON) |
 | `js/study.js` | Study mode logging (lecturer tools → CSV) |
 | `js/i18n.js`, `lang/` | Translations |
 | `sw.js` | Offline cache, **generated** → `node tools/build-sw.mjs` (run after adding or changing files) |
-| `vendor/` | MediaPipe Hands (Apache-2.0) and Three.js (MIT), bundled for offline use |
+| `vendor/` | MediaPipe Hands (Apache-2.0) and Three.js (MIT, including the GLTFLoader add-on), bundled for offline use |
 | `brand/fonts/` | League Spartan and Questrial (SIL Open Font License) |
 
 ### Study mode (research data)

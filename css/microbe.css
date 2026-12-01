@@ -191,3 +191,35 @@
 .mm-lines circle { fill: #d4ff3a; stroke: #231f20; stroke-width: 1.5; }
 .mm-lines .is-on { stroke: #d4ff3a; stroke-width: 3; }
 .mm-lines circle.is-on { r: 6; }
+
+/* 3D Bacteria Lab (lab3d.js) */
+.mm-tabs { justify-content: center; }
+.mm-tabs .sticker[aria-pressed="true"], .mm-shape[aria-pressed="true"], .mm-wm[aria-pressed="true"], .mm-wpart[aria-pressed="true"], #cred[aria-pressed="true"] { background: var(--spark-400); color: var(--on-spark); }
+.mm-lab-load { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--ink); font-family: var(--font-display); font-weight: 700; }
+.mm-tag { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; font-family: var(--font-display); font-weight: 700; font-size: max(13px, calc(var(--u) * 1.5)); color: var(--ink-deep); background: rgba(6, 13, 27, .7); border: 1.5px solid var(--glass-edge); border-radius: var(--radius-pill); padding: 2px 10px; }
+.mm-tag.is-big { font-size: max(17px, calc(var(--u) * 2.2)); padding: 3px 14px; }
+.mm-tag.is-gp, .mm-gtag.is-gp { background: #7b3fb0; color: #fff; border-color: #231f20; }
+.mm-tag.is-gn, .mm-gtag.is-gn { background: #ff5c93; color: #231f20; border-color: #231f20; }
+.mm-gp { color: #c59bff; }
+.mm-gn { color: #ff8fb5; }
+.mm-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.mm-shapes .sticker, .mm-steps .sticker { width: 100%; }
+.mm-info { padding: calc(var(--u) * 1.8); display: grid; gap: 6px; }
+.mm-info h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mm-info p { margin: 0; }
+.mm-ex { font-style: italic; color: var(--title-accent); }
+.mm-gtag { font-size: .62em; border: 2px solid; border-radius: var(--radius-pill); padding: 1px 10px; }
+.mm-wallmodes { justify-content: flex-start; }
+.mm-dot { display: inline-block; width: .85em; height: .85em; border-radius: 50%; border: 2px solid #231f20; margin-right: 6px; vertical-align: -0.1em; }
+.mm-table { width: 100%; border-collapse: collapse; overflow: hidden; }
+.mm-table th, .mm-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--glass-edge); }
+.mm-table th { font-family: var(--font-display); color: var(--title-accent); }
+.mm-table td:first-child { font-weight: 700; color: var(--ink-deep); }
+.mm-steps { display: grid; gap: 8px; }
+.mm-step.is-used { opacity: .55; }
+.mm-credits { font-size: 13px; line-height: 1.45; padding: 0 calc(var(--u) * 1); color: var(--ink); }
+.mm-credits a { color: var(--title-accent); }
+.mm-credits ul { margin: 6px 0 0; padding-left: 18px; }
+@media (max-width: 760px) { .mm-lab .mm-3d { height: 52vh; min-height: 300px; } }
+.mm-step, .mm-wpart { flex-direction: row; justify-content: center; align-items: center; gap: 2px; }
+.mm-table th:first-child, .mm-table td:first-child { padding-left: 16px; }

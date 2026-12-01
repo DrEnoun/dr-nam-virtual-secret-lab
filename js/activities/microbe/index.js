@@ -4,12 +4,14 @@
 //   2 Microscope     — pinch the focus knob to sharpen the view, then shoot Gram +/− and the cell shape
 //   3 Glo Germ       — pinch to hold the soap, move your hand to scrub the glowing germs away (20 s)
 //   4 Growth & AST   — shoot the antibiotic disc with the biggest (or no) clear zone, then growth questions
+// Bonus games: Bacteria Blaster, Bacteria Sorting, 3D Bacteria Anatomy and 3D Bacteria Lab (lab3d.js — real NIH 3D models).
 // Mouse, touch and pen work everywhere. Each mission scores up to 100 (total 400).
 import { makeDraggable } from '../../drag.js';
 import { guardLogos } from '../../ui.js';
 import { blaster } from './blaster.js';
 import { sorting } from './sort.js';
 import { anatomy } from './anatomy.js';
+import { lab3d } from './lab3d.js';
 
 const KEY = 'drnam.microbe.board';
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -35,13 +37,14 @@ const ICONS = [
   '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#d4ff3a" stroke-width="3"/><path d="M24 2v10M24 36v10M2 24h10M36 24h10" stroke="#d4ff3a" stroke-width="3"/><rect x="13" y="18" width="22" height="12" rx="6" fill="#e2457a" stroke="#231f20" stroke-width="2.5"/></svg>',
   '<svg viewBox="0 0 48 48"><rect x="3" y="28" width="18" height="16" rx="3" fill="#5b2a86" stroke="#231f20" stroke-width="2.5"/><rect x="27" y="28" width="18" height="16" rx="3" fill="#e2457a" stroke="#231f20" stroke-width="2.5"/><circle cx="14" cy="12" r="6" fill="#5b2a86" stroke="#231f20" stroke-width="2.5"/><rect x="25" y="7" width="18" height="10" rx="5" fill="#e2457a" stroke="#231f20" stroke-width="2.5"/><path d="M14 19v6M34 18v7" stroke="#d4ff3a" stroke-width="3" stroke-linecap="round"/></svg>',
   '<svg viewBox="0 0 48 48"><rect x="5" y="14" width="30" height="20" rx="10" fill="#9b7bd6" fill-opacity=".5" stroke="#5eead4" stroke-width="3"/><path d="M10 24q4-5 8 0t8 0" stroke="#d4ff3a" stroke-width="2.5" fill="none"/><circle cx="28" cy="20" r="2.5" fill="none" stroke="#ffb938" stroke-width="2"/><path d="M35 24q3-4 5 0t5 0" stroke="#e3eef8" stroke-width="2.5" fill="none"/></svg>',
+  '<svg viewBox="0 0 48 48"><circle cx="11" cy="15" r="6" fill="#7b3fb0" stroke="#231f20" stroke-width="2"/><circle cx="20" cy="11" r="6" fill="#7b3fb0" stroke="#231f20" stroke-width="2"/><circle cx="17" cy="21" r="6" fill="#7b3fb0" stroke="#231f20" stroke-width="2"/><rect x="26" y="9" width="19" height="10" rx="5" fill="#ff5c93" stroke="#231f20" stroke-width="2"/><path d="M6 37q4-7 8 0t8 0t8 0t8 0t8 0" fill="none" stroke="#ff5c93" stroke-width="4" stroke-linecap="round"/><rect x="2" y="27" width="44" height="3" rx="1.5" fill="#d4ff3a"/></svg>',
 ];
 
 export default function mount(host, ctx) {
   const { sound } = ctx;
   const L = ctx.language === 'ms' ? 0 : 1;
   const T = a => (Array.isArray(a) ? a[L] : a);
-  const S = { scores: [null, null, null, null, null, null, null], team: '' };
+  const S = { scores: [null, null, null, null, null, null, null, null], team: '' };
   let alive = true, cleanup = [], saved = false;
   const addCleanup = fn => cleanup.push(fn);
   const runCleanup = () => { cleanup.forEach(f => { try { f(); } catch { /* ignore */ } }); cleanup = []; };
@@ -54,6 +57,7 @@ export default function mount(host, ctx) {
     { t: ['Penembak Bakteria', 'Bacteria Blaster'], s: ['Bonus', 'Bonus'], g: ['Bidik & tembak', 'Aim & shoot'], f: b => blaster(b, api), bonus: true },
     { t: ['Isih Bakteria', 'Bacteria Sorting'], s: ['Bonus', 'Bonus'], g: ['Cubit & lepas', 'Pinch & drop'], f: b => sorting(b, api), bonus: true },
     { t: ['Anatomi Bakteria 3D', '3D Bacteria Anatomy'], s: ['Bonus', 'Bonus'], g: ['Cubit & pusing', 'Pinch & turn'], f: b => anatomy(b, api), bonus: true },
+    { t: ['Makmal Bakteria 3D', '3D Bacteria Lab'], s: ['Bonus', 'Bonus'], g: ['Bentuk · dinding Gram · kuiz', 'Shapes · Gram walls · quiz'], f: b => lab3d(b, api), bonus: true },
   ];
   let curMission = 0;
   const api = {
@@ -474,7 +478,7 @@ export default function mount(host, ctx) {
     runCleanup();
     const name = S.team.trim() || T(['Saintis Misteri', 'Mystery Scientist']);
     const tot = S.scores.reduce((a, s) => a + (s || 0), 0), done = S.scores.filter(s => s !== null).length;
-    const main = S.scores.slice(0, 4).reduce((a, s) => a + (s || 0), 0), bonus = tot - main;
+    const main = S.scores.slice(0, 4).reduce((a, s) => a + (s || 0), 0), bonus = tot - main, bonusMax = MIS.filter(m => m.bonus).length * 100;
     const rank = main >= 340 ? ['Pakar Mikrobiologi', 'Microbiology Expert'] : main >= 240 ? ['Saintis Mikrob Muda', 'Young Microbe Scientist'] : ['Perantis Makmal', 'Lab Apprentice'];
     const board = getBoard().sort((a, b) => b.s - a.s).slice(0, 10);
     const body = shell(T(['Keputusan', 'Results']), T(['Jelajah STEM', 'STEM Tour']));
@@ -484,7 +488,7 @@ export default function mount(host, ctx) {
         <h3 class="mm-name">${esc(name)}</h3>
         <div class="lw-bignum">${tot}<small>/${MIS.length * 100}</small></div>
         <p class="mm-rank">${T(rank)}${bonus ? ' ' + '⭐'.repeat(Math.min(3, Math.ceil(bonus / 100))) : ''}</p>
-        <p>${T([`Misi stesen ${main}/400 · Bonus ${bonus}/300 · ${done} daripada ${MIS.length} selesai`, `Station missions ${main}/400 · Bonus ${bonus}/300 · ${done} of ${MIS.length} done`])}</p>
+        <p>${T([`Misi stesen ${main}/400 · Bonus ${bonus}/${bonusMax} · ${done} daripada ${MIS.length} selesai`, `Station missions ${main}/400 · Bonus ${bonus}/${bonusMax} · ${done} of ${MIS.length} done`])}</p>
         ${MIS.map((m, i) => `<div class="mm-bar"><span>${T(m.t)}</span><b>${S.scores[i] ?? '—'}</b><div class="lw-timer__bar mm-meter"><i style="width:${S.scores[i] || 0}%"></i></div></div>`).join('')}
         <div class="lw-actions">${btn(saved ? T(['Disimpan ✓', 'Saved ✓']) : T(['Simpan ke papan markah', 'Save to leaderboard']), 'mm-go', `id="mm-sv" ${saved || !done ? 'disabled' : ''}`)}${btn(T(['Peta misi', 'Mission map']), '', 'id="mm-map"')}${btn(T(['Pasukan baharu', 'New team']), '', 'id="mm-new"')}</div>
       </div>
