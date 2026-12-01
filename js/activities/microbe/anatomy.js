@@ -52,7 +52,7 @@ export function anatomy(body, A) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-  camera.position.set(0, 0, 13.5);
+  camera.position.set(0, 0, 16.5);
   scene.add(new THREE.AmbientLight(0xffffff, 0.8));
   const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(4, 5, 6); scene.add(sun);
   const rim = new THREE.DirectionalLight(0x5eead4, 0.8); rim.position.set(-5, -2, -4); scene.add(rim);
@@ -117,7 +117,15 @@ export function anatomy(body, A) {
   };
   const order = shuffle(PARTS.map((p, i) => i)); // numbers are mixed so the challenge is fair
   const num = {}; order.forEach((pi, k) => { num[PARTS[pi].id] = k + 1; });
-  mk.innerHTML = PARTS.map(p => `<button class="mm-mark" data-target data-id="${p.id}" aria-label="${num[p.id]}">${num[p.id]}</button>`).join('');
+  // Callouts: a small dot sits on the part, a thin line leads out to the numbered button outside the cell
+  mk.innerHTML = `<svg class="mm-lines" aria-hidden="true">${PARTS.map(p => `<line data-id="${p.id}"/><circle data-id="${p.id}" r="4"/>`).join('')}</svg>`
+    + PARTS.map(p => `<button class="mm-mark" data-target data-id="${p.id}" aria-label="${num[p.id]}">${num[p.id]}</button>`).join('');
+  const lines = {}, dots = {};
+  mk.querySelectorAll('line').forEach(l => { lines[l.dataset.id] = l; });
+  mk.querySelectorAll('circle').forEach(c => { dots[c.dataset.id] = c; });
+  // points on the cell surface, used to measure the cell's outline on screen
+  const hull = [];
+  for (let i = 0; i <= 12; i++) for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, x = -LEN / 2 - 1.32 + (i / 12) * (LEN + 2.64), rr = Math.abs(x) > LEN / 2 ? Math.sqrt(Math.max(0, 1.32 ** 2 - (Math.abs(x) - LEN / 2) ** 2)) : 1.32; hull.push(new THREE.Vector3(x, Math.cos(a) * rr, Math.sin(a) * rr)); }
   const marks = {}; mk.querySelectorAll('.mm-mark').forEach(b => { marks[b.dataset.id] = b; });
 
   // ---- sizing, rotation, render loop
@@ -137,6 +145,30 @@ export function anatomy(body, A) {
   document.addEventListener('gesture-grab', onGrab); document.addEventListener('gesture-move', onMove); document.addEventListener('gesture-release', onRel);
 
   const v = new THREE.Vector3();
+  const toScreen = p => { v.copy(p).applyMatrix4(cell.matrixWorld).project(camera); return [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * H]; };
+  function placeLabels() {
+    // cell outline on screen
+    const hp = hull.map(toScreen);
+    const cx = hp.reduce((a, q) => a + q[0], 0) / hp.length, cy = hp.reduce((a, q) => a + q[1], 0) / hp.length;
+    const reach = ang => { let m = 0; for (const [x, y] of hp) { const d = (x - cx) * Math.cos(ang) + (y - cy) * Math.sin(ang); if (d > m) m = d; } return m; };
+    const items = PARTS.map(p => { const [ax, ay] = toScreen(anchors[p.id]); return { id: p.id, ax, ay, ang: Math.atan2(ay - cy, ax - cx), far: Math.hypot(ax - cx, ay - cy) }; });
+    // spread the labels so they never sit on top of each other (at least ~32° apart)
+    items.sort((a, b) => a.ang - b.ang);
+    const gap = 0.56;
+    for (let it = 0; it < 8; it++) for (let i = 0; i < items.length; i++) {
+      const a = items[i], b = items[(i + 1) % items.length];
+      let d = b.ang - a.ang; if (i === items.length - 1) d += Math.PI * 2;
+      if (d < gap) { const push = (gap - d) / 2; a.ang -= push; b.ang += push; }
+    }
+    for (const o of items) {
+      const outR = Math.max(reach(o.ang), o.id === 'flag' ? o.far : 0) + 34;
+      let lx2 = cx + Math.cos(o.ang) * outR, ly2 = cy + Math.sin(o.ang) * outR;
+      lx2 = Math.max(24, Math.min(W - 24, lx2)); ly2 = Math.max(24, Math.min(H - 24, ly2));
+      marks[o.id].style.transform = `translate(${lx2}px, ${ly2}px) translate(-50%, -50%)`;
+      const l = lines[o.id]; l.setAttribute('x1', o.ax); l.setAttribute('y1', o.ay); l.setAttribute('x2', lx2); l.setAttribute('y2', ly2);
+      dots[o.id].setAttribute('cx', o.ax); dots[o.id].setAttribute('cy', o.ay);
+    }
+  }
   let t0 = performance.now();
   const loop = now => {
     const dt = (now - t0) / 1000; t0 = now;
@@ -144,12 +176,7 @@ export function anatomy(body, A) {
     flag.rotation.x += dt * 4; // the flagellum spins
     root.updateMatrixWorld();
     renderer.render(scene, camera);
-    for (const p of PARTS) {
-      v.copy(anchors[p.id]).applyMatrix4(cell.matrixWorld).project(camera);
-      const b = marks[p.id];
-      b.style.transform = `translate(${(v.x * 0.5 + 0.5) * W}px, ${(-v.y * 0.5 + 0.5) * H}px) translate(-50%, -50%)`;
-      b.style.zIndex = String(100 - Math.round(v.z * 50));
-    }
+    placeLabels();
     raf = requestAnimationFrame(loop);
   };
   raf = requestAnimationFrame(loop);
@@ -195,6 +222,7 @@ export function anatomy(body, A) {
     if (mode === 'explore') {
       seen.add(p.id); sound.pop();
       Object.values(marks).forEach(m => m.classList.toggle('is-on', m === b));
+      mk.querySelectorAll('line, circle').forEach(e => e.classList.toggle('is-on', e.dataset.id === p.id));
       say(body, `<b>${num[p.id]}. ${T(p.n)}</b> — ${T(p.f)}`);
       explore();
       return;

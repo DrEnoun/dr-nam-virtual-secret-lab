@@ -168,7 +168,7 @@
 .mm-3d.is-held { box-shadow: inset 0 0 0 4px var(--spark-400); }
 .mm-3dcanvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; touch-action: none; }
 .mm-markers { position: absolute; inset: 0; pointer-events: none; }
-.mm-mark { position: absolute; left: 0; top: 0; pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--sticker-ink); background: var(--sticker-fill); color: var(--sticker-ink); font-family: var(--font-display); font-weight: 800; font-size: 20px; cursor: pointer; box-shadow: var(--shadow-contact); display: grid; place-items: center; padding: 0; }
+.mm-mark { position: absolute; left: 0; top: 0; pointer-events: auto; width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--sticker-ink); background: var(--sticker-fill); color: var(--sticker-ink); font-family: var(--font-display); font-weight: 800; font-size: 20px; cursor: pointer; box-shadow: var(--shadow-contact); display: grid; place-items: center; padding: 0; }
 .mm-mark.is-aimed, .mm-mark:hover { background: var(--spark-400); color: var(--on-spark); }
 .mm-mark.is-on { background: var(--bright-blue-400); }
 .mm-mark.is-ok { background: var(--spark-400); box-shadow: 0 0 24px var(--spark-400); }
@@ -186,3 +186,8 @@
 .mm-cards--clue .mm-bcard i { font-size: max(17px, calc(var(--u) * 2.1)); }
 .mm-cards--clue .mm-bcard small { font-family: var(--font-display); font-weight: 800; font-size: max(17px, calc(var(--u) * 2.2)); line-height: 1.15; color: #0d5c63; background: #d4ff3a; border: 2px solid var(--sticker-ink); border-radius: var(--radius-pill); padding: 2px 12px; }
 .mm-bin b { font-size: max(20px, calc(var(--u) * 2.8)) !important; }
+.mm-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mm-lines line { stroke: rgba(227, 238, 248, .75); stroke-width: 1.6; }
+.mm-lines circle { fill: #d4ff3a; stroke: #231f20; stroke-width: 1.5; }
+.mm-lines .is-on { stroke: #d4ff3a; stroke-width: 3; }
+.mm-lines circle.is-on { r: 6; }
