@@ -223,3 +223,16 @@
 @media (max-width: 760px) { .mm-lab .mm-3d { height: 52vh; min-height: 300px; } }
 .mm-step, .mm-wpart { flex-direction: row; justify-content: center; align-items: center; gap: 2px; }
 .mm-table th:first-child, .mm-table td:first-child { padding-left: 16px; }
+
+/* Sorting on phones and small tablets: cards two per row, bins in a compact bar pinned to the bottom */
+@media (max-width: 900px) {
+  .mm-sortwrap { grid-template-columns: minmax(0, 1fr); }
+  .mm-cards, .mm-cards--clue { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-bottom: 8px; }
+  .mm-cslot { aspect-ratio: auto; min-height: 0; height: auto; }
+  .mm-cslot .mm-bcard { position: relative; height: auto; }
+  .mm-cards--clue .mm-cslot { height: auto; }
+  .mm-bins { position: sticky; bottom: 0; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; padding: 8px; margin: 0 -8px; background: rgba(6, 13, 27, .92); backdrop-filter: blur(6px); border-top: 2px solid var(--glass-edge); }
+  .mm-bin { min-height: 56px !important; padding: 6px 4px !important; --tilt: 0deg !important; }
+  .mm-bin b { font-size: 15px !important; line-height: 1.1; }
+  .mm-bin__list { display: none; }
+}
