@@ -109,7 +109,8 @@ const FILES = [
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(FILES);
+    // cache: 'reload' skips the browser's HTTP cache, so a new version never saves old copies of files
+    await cache.addAll(FILES.map(f => new Request(f, { cache: 'reload' })));
     await self.skipWaiting();
   })());
 });
