@@ -135,7 +135,7 @@ export default function mount(host, ctx) {
       <p class="eyebrow">${T(['Misi selesai!', 'Mission complete!'])}</p>
       <div class="lw-bignum">${score}<small>/100</small></div>
       <p>${note || ''}</p>
-      <div class="lw-actions">${btn(T(['Main semula', 'Play again']), '', 'id="mm-again"')}${next >= 0 ? btn(T(['Misi seterusnya →', 'Next mission →']), 'mm-go', 'id="mm-next"') : btn(T(['Lihat keputusan', 'See results']), 'mm-go', 'id="mm-res"')}${btn(T(['Peta misi', 'Mission map']), '', 'id="mm-map"')}</div></div>`;
+      <div class="lw-actions">${btn(T(['Main semula', 'Play again']), '', 'id="mm-again"')}${next >= 0 ? btn(MIS[next].bonus && !MIS[i].bonus ? T(['⭐ Main bonus →', '⭐ Play a bonus game →']) : T(['Misi seterusnya →', 'Next mission →']), 'mm-go', 'id="mm-next"') : ''}${next < 0 || MIS[next].bonus ? btn(T(['Lihat keputusan', 'See results']), next < 0 ? 'mm-go' : '', 'id="mm-res"') : ''}${btn(T(['Peta misi', 'Mission map']), '', 'id="mm-map"')}</div></div>`;
     body.querySelector('#mm-again').addEventListener('click', () => open(i));
     body.querySelector('#mm-map').addEventListener('click', home);
     body.querySelector('#mm-next')?.addEventListener('click', () => open(next));
