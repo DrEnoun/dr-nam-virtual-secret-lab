@@ -7,6 +7,9 @@
 // Mouse, touch and pen work everywhere. Each mission scores up to 100 (total 400).
 import { makeDraggable } from '../../drag.js';
 import { guardLogos } from '../../ui.js';
+import { blaster } from './blaster.js';
+import { sorting } from './sort.js';
+import { anatomy } from './anatomy.js';
 
 const KEY = 'drnam.microbe.board';
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -29,13 +32,16 @@ const ICONS = [
   '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#f7f1e3" stroke="#231f20" stroke-width="3"/><circle cx="18" cy="20" r="3.5" fill="#5b2a86"/><circle cx="23" cy="17" r="3.5" fill="#5b2a86"/><rect x="21" y="27" width="14" height="6" rx="3" fill="#fc7a7a"/></svg>',
   '<svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="12" fill="#14123d"/><path d="M14 38V22M20 36V12M26 36V10M32 36V13M36 37V22" stroke="#4b4a92" stroke-width="6" stroke-linecap="round"/><circle cx="20" cy="13" r="3" fill="#d4ff3a"/><circle cx="32" cy="15" r="3" fill="#d4ff3a"/><circle cx="25" cy="30" r="3" fill="#d4ff3a"/></svg>',
   '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#e6cf7e" stroke="#231f20" stroke-width="3"/><circle cx="16" cy="17" r="8" fill="#fbf4d8"/><circle cx="16" cy="17" r="3" fill="#fff" stroke="#231f20"/><circle cx="32" cy="31" r="3" fill="#fff" stroke="#231f20"/></svg>',
+  '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#d4ff3a" stroke-width="3"/><path d="M24 2v10M24 36v10M2 24h10M36 24h10" stroke="#d4ff3a" stroke-width="3"/><rect x="13" y="18" width="22" height="12" rx="6" fill="#e2457a" stroke="#231f20" stroke-width="2.5"/></svg>',
+  '<svg viewBox="0 0 48 48"><rect x="3" y="28" width="18" height="16" rx="3" fill="#5b2a86" stroke="#231f20" stroke-width="2.5"/><rect x="27" y="28" width="18" height="16" rx="3" fill="#e2457a" stroke="#231f20" stroke-width="2.5"/><circle cx="14" cy="12" r="6" fill="#5b2a86" stroke="#231f20" stroke-width="2.5"/><rect x="25" y="7" width="18" height="10" rx="5" fill="#e2457a" stroke="#231f20" stroke-width="2.5"/><path d="M14 19v6M34 18v7" stroke="#d4ff3a" stroke-width="3" stroke-linecap="round"/></svg>',
+  '<svg viewBox="0 0 48 48"><rect x="5" y="14" width="30" height="20" rx="10" fill="#9b7bd6" fill-opacity=".5" stroke="#5eead4" stroke-width="3"/><path d="M10 24q4-5 8 0t8 0" stroke="#d4ff3a" stroke-width="2.5" fill="none"/><circle cx="28" cy="20" r="2.5" fill="none" stroke="#ffb938" stroke-width="2"/><path d="M35 24q3-4 5 0t5 0" stroke="#e3eef8" stroke-width="2.5" fill="none"/></svg>',
 ];
 
 export default function mount(host, ctx) {
   const { sound } = ctx;
   const L = ctx.language === 'ms' ? 0 : 1;
   const T = a => (Array.isArray(a) ? a[L] : a);
-  const S = { scores: [null, null, null, null], team: '' };
+  const S = { scores: [null, null, null, null, null, null, null], team: '' };
   let alive = true, cleanup = [], saved = false;
   const addCleanup = fn => cleanup.push(fn);
   const runCleanup = () => { cleanup.forEach(f => { try { f(); } catch { /* ignore */ } }); cleanup = []; };
@@ -45,7 +51,18 @@ export default function mount(host, ctx) {
     { t: ['Pemerhatian Mikroskop', 'Microscope Look'], s: ['Stesen 2', 'Station 2'], g: ['Cubit tombol fokus', 'Pinch the focus knob'], f: m2 },
     { t: ['Glo Germ & Cuci Tangan', 'Glo Germ & Hand Washing'], s: ['Stesen 3', 'Station 3'], g: ['Cubit & gosok', 'Pinch & scrub'], f: m3 },
     { t: ['Pertumbuhan Bakteria & AST', 'Bacterial Growth & AST'], s: ['Stesen 4', 'Station 4'], g: ['Tembak cakera', 'Shoot the disc'], f: m4 },
+    { t: ['Penembak Bakteria', 'Bacteria Blaster'], s: ['Bonus', 'Bonus'], g: ['Bidik & tembak', 'Aim & shoot'], f: b => blaster(b, api), bonus: true },
+    { t: ['Isih Bakteria', 'Bacteria Sorting'], s: ['Bonus', 'Bonus'], g: ['Cubit & lepas', 'Pinch & drop'], f: b => sorting(b, api), bonus: true },
+    { t: ['Anatomi Bakteria 3D', '3D Bacteria Anatomy'], s: ['Bonus', 'Bonus'], g: ['Cubit & pusing', 'Pinch & turn'], f: b => anatomy(b, api), bonus: true },
   ];
+  let curMission = 0;
+  const api = {
+    T, sound, guardLogos, addCleanup, runCleanup,
+    btn: (...a) => btn(...a),
+    says: (text, extra) => says(text, extra),
+    say: (box, html) => say(box, html),
+    finish: (score, note) => finish(curMission, score, note),
+  };
 
   loadCss();
   const root = document.createElement('section');
@@ -73,18 +90,22 @@ export default function mount(host, ctx) {
   function home() {
     runCleanup();
     const body = shell(T(['Misi Mikrob', 'Microbe Mission']), T(['Jelajah STEM', 'STEM Tour']));
-    const next = S.scores.findIndex(s => s === null);
+    const next = S.scores.findIndex((s, k) => s === null && !MIS[k].bonus);
     body.innerHTML = `
       ${says(T(['Selamat datang, saintis muda! Selesaikan 4 misi makmal mikrobiologi. Tunjuk dengan jari untuk membidik, <b>tembak</b> untuk memilih, dan <b>cubit</b> untuk memegang.', 'Welcome, young scientists! Finish 4 microbiology lab missions. Point to aim, <b>shoot</b> to select and <b>pinch</b> to hold.']))}
       <div class="mm-team glass"><label for="mm-team">${T(['Nama pasukan', 'Team name'])}</label><input id="mm-team" maxlength="30" autocomplete="off" value="${esc(S.team)}" placeholder="${T(['cth. Pasukan Bakteria Hebat', 'e.g. Team Super Bacteria'])}"></div>
-      <div class="mm-grid">${MIS.map((m, i) => {
+      <h3 class="mm-sect">${T(['Misi stesen', 'Station missions'])}</h3>
+      <div class="mm-grid">${cardsFor(MIS.map((m, i) => i).filter(i => !MIS[i].bonus))}</div>
+      <h3 class="mm-sect">${T(['⭐ Permainan bonus', '⭐ Bonus games'])}</h3>
+      <div class="mm-grid">${cardsFor(MIS.map((m, i) => i).filter(i => MIS[i].bonus))}</div>
+      <div class="lw-actions mm-actions">${btn(T(['Lihat keputusan', 'See results']), 'mm-go', 'id="mm-results"')}</div>`;
+    function cardsFor(ids) { return ids.map(i => { const m = MIS[i];
         const sc = S.scores[i];
         return `<button class="sticker mm-card ${sc !== null ? 'is-done' : ''} ${i === next ? 'is-next' : ''}" data-target data-i="${i}">
           <span class="mm-card__icon">${ICONS[i]}</span>
           <span class="mm-card__text"><small>${T(m.s)} · ${T(m.g)}</small><b>${T(m.t)}</b></span>
           <span class="mm-card__score">${sc !== null ? sc + '/100' : T(['Mula', 'Start'])}</span>
-        </button>`; }).join('')}</div>
-      <div class="lw-actions mm-actions">${btn(T(['Lihat keputusan', 'See results']), 'mm-go', 'id="mm-results"')}</div>`;
+        </button>`; }).join(''); }
     guardLogos(body);
     const inp = body.querySelector('#mm-team');
     inp.addEventListener('input', () => { S.team = inp.value; saved = false; });
@@ -94,7 +115,8 @@ export default function mount(host, ctx) {
 
   function open(i) {
     runCleanup();
-    const body = shell(T(MIS[i].t), T(MIS[i].s), S.scores.reduce((a, s) => a + (s || 0), 0) + ' / 400');
+    curMission = i;
+    const body = shell(T(MIS[i].t), T(MIS[i].s), S.scores.reduce((a, s) => a + (s || 0), 0) + ' / ' + MIS.length * 100);
     root.querySelector('.mm-top').insertAdjacentHTML('beforeend', btn('← ' + T(['Misi', 'Missions']), 'mm-back', 'id="mm-back"'));
     root.querySelector('#mm-back').addEventListener('click', home);
     MIS[i].f(body, i);
@@ -106,7 +128,8 @@ export default function mount(host, ctx) {
     S.scores[i] = Math.max(S.scores[i] ?? 0, score);
     sound.correct();
     ctx.report?.({ level: 'mission' + (i + 1), score, total: 100 });
-    const next = S.scores.findIndex(s => s === null);
+    let next = S.scores.findIndex((s, k) => s === null && !!MIS[k].bonus === !!MIS[i].bonus);
+    if (next < 0 && !MIS[i].bonus) next = S.scores.findIndex(s => s === null);
     const body = shell(T(MIS[i].t), T(MIS[i].s));
     body.innerHTML = `<div class="lw-center mm-center glass">
       <p class="eyebrow">${T(['Misi selesai!', 'Mission complete!'])}</p>
@@ -451,16 +474,17 @@ export default function mount(host, ctx) {
     runCleanup();
     const name = S.team.trim() || T(['Saintis Misteri', 'Mystery Scientist']);
     const tot = S.scores.reduce((a, s) => a + (s || 0), 0), done = S.scores.filter(s => s !== null).length;
-    const rank = tot >= 340 ? ['Pakar Mikrobiologi', 'Microbiology Expert'] : tot >= 240 ? ['Saintis Mikrob Muda', 'Young Microbe Scientist'] : ['Perantis Makmal', 'Lab Apprentice'];
+    const main = S.scores.slice(0, 4).reduce((a, s) => a + (s || 0), 0), bonus = tot - main;
+    const rank = main >= 340 ? ['Pakar Mikrobiologi', 'Microbiology Expert'] : main >= 240 ? ['Saintis Mikrob Muda', 'Young Microbe Scientist'] : ['Perantis Makmal', 'Lab Apprentice'];
     const board = getBoard().sort((a, b) => b.s - a.s).slice(0, 10);
     const body = shell(T(['Keputusan', 'Results']), T(['Jelajah STEM', 'STEM Tour']));
     body.innerHTML = `<div class="mm-main mm-results">
       <div class="glass mm-cert">
         <p class="eyebrow">${T(['Sijil Misi Mikrob', 'Microbe Mission Certificate'])}</p>
         <h3 class="mm-name">${esc(name)}</h3>
-        <div class="lw-bignum">${tot}<small>/400</small></div>
-        <p class="mm-rank">${T(rank)}</p>
-        <p>${T([`${done} daripada 4 misi selesai`, `${done} of 4 missions done`])}</p>
+        <div class="lw-bignum">${tot}<small>/${MIS.length * 100}</small></div>
+        <p class="mm-rank">${T(rank)}${bonus ? ' ' + '⭐'.repeat(Math.min(3, Math.ceil(bonus / 100))) : ''}</p>
+        <p>${T([`Misi stesen ${main}/400 · Bonus ${bonus}/300 · ${done} daripada ${MIS.length} selesai`, `Station missions ${main}/400 · Bonus ${bonus}/300 · ${done} of ${MIS.length} done`])}</p>
         ${MIS.map((m, i) => `<div class="mm-bar"><span>${T(m.t)}</span><b>${S.scores[i] ?? '—'}</b><div class="lw-timer__bar mm-meter"><i style="width:${S.scores[i] || 0}%"></i></div></div>`).join('')}
         <div class="lw-actions">${btn(saved ? T(['Disimpan ✓', 'Saved ✓']) : T(['Simpan ke papan markah', 'Save to leaderboard']), 'mm-go', `id="mm-sv" ${saved || !done ? 'disabled' : ''}`)}${btn(T(['Peta misi', 'Mission map']), '', 'id="mm-map"')}${btn(T(['Pasukan baharu', 'New team']), '', 'id="mm-new"')}</div>
       </div>
@@ -471,7 +495,7 @@ export default function mount(host, ctx) {
       </div></div>`;
     body.querySelector('#mm-sv').addEventListener('click', e => { if (e.currentTarget.disabled) return; const a = getBoard(); a.push({ n: name.slice(0, 30), s: tot, d: Date.now() }); setBoard(a); saved = true; sound.correct(); results(); });
     body.querySelector('#mm-map').addEventListener('click', home);
-    body.querySelector('#mm-new').addEventListener('click', () => { S.scores = [null, null, null, null]; S.team = ''; saved = false; home(); });
+    body.querySelector('#mm-new').addEventListener('click', () => { S.scores = MIS.map(() => null); S.team = ''; saved = false; home(); });
     let armed = false;
     body.querySelector('#mm-clr').addEventListener('click', e => { if (!armed) { armed = true; e.currentTarget.textContent = T(['Tembak / ketuk sekali lagi untuk sahkan', 'Shoot / tap again to confirm']); return; } setBoard([]); results(); });
   }
