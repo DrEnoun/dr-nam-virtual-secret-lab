@@ -109,6 +109,8 @@
 .mm-board li b { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
 
 @media (max-width: 900px) {
+  .mm-sortwrap { grid-template-columns: minmax(0, 1fr); }
+  .mm-bins { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .screen--activity:has(.mm) { padding: 10px 14px 28px; }
   .mm-main { grid-template-columns: minmax(0, 1fr); }
   .mm-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -137,20 +139,22 @@
 .mm-overcard h3 { color: var(--sticker-ink); font-size: max(24px, calc(var(--u) * 3.6)); margin: 0; }
 
 /* Sorting */
-.mm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: calc(var(--u) * 1.4); }
-.mm-cslot { position: relative; aspect-ratio: 1.25; min-height: 150px; border-radius: var(--radius-md); border: 2px dashed var(--glass-edge); }
+.mm-sortwrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: calc(var(--u) * 2); align-items: start; }
+.mm-sortwrap > .lw-actions { align-self: center; justify-content: center; }
+.mm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: calc(var(--u) * 1.4); }
+.mm-cslot { position: relative; aspect-ratio: 1.3; min-height: 120px; border-radius: var(--radius-md); border: 2px dashed var(--glass-edge); }
 .mm-cslot.is-empty { opacity: .35; }
 .mm-bcard { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 6px; background: var(--sticker-fill); color: var(--sticker-ink); border: 3px solid var(--sticker-ink); border-radius: var(--radius-md); box-shadow: var(--sticker-shadow); cursor: grab; touch-action: none; text-align: center; font-family: var(--font-body); }
 .mm-bcard svg { width: 78%; height: auto; }
-.mm-micro { width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 10px; border: 2px solid var(--sticker-ink); display: block; pointer-events: none; }
+.mm-micro { width: 100%; height: auto; aspect-ratio: 459 / 270; object-fit: cover; -webkit-user-drag: none; user-select: none; border-radius: 10px; border: 2px solid var(--sticker-ink); display: block; pointer-events: none; }
 .mm-hidden { letter-spacing: .2em; opacity: .55; font-style: normal !important; }
 .mm-bcard i { font-size: 14px; line-height: 1.1; font-weight: 700; }
 .mm-bcard small { font-size: 13px; line-height: 1.1; color: #0d5c63; }
 .mm-bcard.is-aimed { transform: translateY(-4px) scale(1.04); }
 .mm-bcard.is-picked { outline: 4px solid var(--spark-400); outline-offset: 3px; }
 .mm-bcard.is-dragging { z-index: 30; transform: rotate(-5deg) scale(1.06); box-shadow: var(--shadow-spark); cursor: grabbing; transition: none; }
-.mm-bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 1) 0; z-index: 10; }
-.mm-bin { min-height: calc(var(--u) * 14) !important; border-style: dashed !important; align-content: center; }
+.mm-bins { display: grid; grid-template-columns: 1fr; gap: calc(var(--u) * 1.6); z-index: 10; }
+.mm-bin { min-height: calc(var(--u) * 9) !important; border-style: dashed !important; align-content: center; }
 .mm-bins .mm-bin:nth-child(odd) { --tilt: -1deg; }
 .mm-bins .mm-bin:nth-child(even) { --tilt: 1deg; }
 .mm-bin.is-hover { background: var(--spark-400); color: var(--on-spark); transform: scale(1.04); }

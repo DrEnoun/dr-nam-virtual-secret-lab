@@ -98,6 +98,15 @@ export function micrograph(canvas, morph, seed = 1) {
     case 'ecoli': case 'salm': case 'rhiz': // plump Gram-negative rods, single or in pairs
       for (let k = 0; k < (morph === 'rhiz' ? 22 : 26); k++) { const [x, y] = P(); const a = r(0, 6.28); const len = morph === 'rhiz' ? r(8, 14) : r(9, 13); const w = morph === 'rhiz' ? r(4, 5.5) : r(4, 4.8); focus(() => { rod(x, y, len, w, a); if (R() < 0.2) rod(x + Math.cos(a) * (len + 0.8), y + Math.sin(a) * (len + 0.8), len * 0.9, w, a); }); }
       break;
+    case 'vibrio': // comma-shaped curved rods
+      for (let k = 0; k < 24; k++) { const [x, y] = P(); focus(() => curve(x, y, r(9, 12), 3.4, r(0, 6.28), 0.5, 1.8)); }
+      break;
+    case 'cory': // club-shaped rods in V and L shapes ("Chinese letters") and palisades
+      for (let k = 0; k < 13; k++) {
+        const [x, y] = P(16); const a = r(0, 6.28), b = a + r(0.5, 1.2) * (R() < 0.5 ? 1 : -1);
+        focus(() => { rod(x + Math.cos(a) * 6, y + Math.sin(a) * 6, r(11, 14), 3.6, a); coccus(x + Math.cos(a) * 12.5, y + Math.sin(a) * 12.5, 2.4); if (R() < 0.7) { rod(x + Math.cos(b) * 6, y + Math.sin(b) * 6, r(10, 13), 3.6, b); coccus(x + Math.cos(b) * 12, y + Math.sin(b) * 12, 2.4); } });
+      }
+      break;
     case 'pseu': // thinner, slender rods
       for (let k = 0; k < 30; k++) { const [x, y] = P(); const a = r(0, 6.28); focus(() => rod(x, y, r(8, 12), r(3, 3.5), a)); }
       break;
@@ -158,5 +167,5 @@ export function micrograph(canvas, morph, seed = 1) {
 }
 
 function gram(m) {
-  return ['staph', 'sepi', 'strep', 'smut', 'pneumo', 'lacto', 'bsub', 'clos', 'bifi', 'strm'].includes(m) ? 'pos' : 'neg';
+  return ['staph', 'sepi', 'strep', 'smut', 'pneumo', 'lacto', 'bsub', 'clos', 'bifi', 'strm', 'cory', 'ente'].includes(m) ? 'pos' : 'neg';
 }
