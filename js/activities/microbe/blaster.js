@@ -4,10 +4,10 @@ import { bug } from './art.js';
 const ROUNDS = [
   { q: ['Tembak semua bakteria BULAT (kokus)!', 'Shoot all the ROUND bacteria (cocci)!'], ok: b => b.s === 'c',
     hint: ['Itu bukan bulat. Cari sel yang bulat seperti bola.', 'That one is not round. Look for ball-shaped cells.'] },
-  { q: ['Tembak semua bakteria Gram − (merah jambu)!', 'Shoot all the Gram − (pink) bacteria!'], ok: b => b.g === '-',
-    hint: ['Ungu = Gram +. Cari yang merah jambu.', 'Purple = Gram +. Look for the pink ones.'] },
-  { q: ['Tembak ROD Gram + sahaja (rod ungu)!', 'Shoot only Gram + RODS (purple rods)!'], ok: b => b.g === '+' && b.s === 'b',
-    hint: ['Mesti dua-dua: bentuk rod DAN warna ungu.', 'It must be both: rod-shaped AND purple.'] },
+  { q: ['Tembak semua bakteria Gram −!', 'Shoot all the Gram − bacteria!'], ok: b => b.g === '-',
+    hint: ['Ingat warna pewarnaan Gram di Stesen 1!', 'Remember the Gram stain colours from Station 1!'] },
+  { q: ['Tembak ROD Gram + sahaja!', 'Shoot only the Gram + RODS!'], ok: b => b.g === '+' && b.s === 'b',
+    hint: ['Mesti dua-dua: bentuk rod DAN Gram +.', 'It must be both: rod-shaped AND Gram +.'] },
 ];
 const NEED = 5, TOTAL = 13, TIME = 30;
 

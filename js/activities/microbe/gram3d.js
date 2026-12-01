@@ -25,7 +25,11 @@ const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-export function createGram3D(host, T) {
+export function createGram3D(host, T, opts = {}) {
+  // The two cells are called Cell A (left) and Cell B (right) so students must predict which is Gram +.
+  const swap = !!opts.swap; // swap = Gram − on the left
+  const nameOf = { '+': swap ? 'B' : 'A', '-': swap ? 'A' : 'B' };
+  const cellWord = T(['Sel', 'Cell']);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { renderer = null; }
@@ -37,13 +41,13 @@ export function createGram3D(host, T) {
 
   // ---------------------------------------------------------------- labels (HTML on top of the 3D view)
   const LABELS = {
-    '+': [['pg', ['Peptidoglikan tebal', 'Thick peptidoglycan']], ['teich', ['Asid teikoik', 'Teichoic acid']], ['peri', ['Ruang periplasma', 'Periplasmic space']], ['mem', ['Membran sel', 'Cell membrane']], ['prot', ['Protein membran', 'Membrane protein']], ['cyto', ['Sitoplasma', 'Cytoplasm']]],
-    '-': [['lps', ['Lipopolisakarida (LPS)', 'Lipopolysaccharide (LPS)']], ['porin', ['Saluran porin', 'Porin channel']], ['om', ['Membran luar', 'Outer membrane']], ['lipo', ['Lipoprotein', 'Lipoprotein']], ['peri', ['Ruang periplasma', 'Periplasmic space']], ['pg', ['Peptidoglikan nipis', 'Thin peptidoglycan']], ['mem', ['Membran dalam', 'Inner membrane']], ['cyto', ['Sitoplasma', 'Cytoplasm']]],
+    '+': [['pg', ['Peptidoglikan', 'Peptidoglycan']], ['teich', ['Asid teikoik', 'Teichoic acid']], ['peri', ['Ruang periplasma', 'Periplasmic space']], ['mem', ['Membran sel', 'Cell membrane']], ['prot', ['Protein membran', 'Membrane protein']], ['cyto', ['Sitoplasma', 'Cytoplasm']]],
+    '-': [['lps', ['Lipopolisakarida (LPS)', 'Lipopolysaccharide (LPS)']], ['porin', ['Saluran porin', 'Porin channel']], ['om', ['Membran luar', 'Outer membrane']], ['lipo', ['Lipoprotein', 'Lipoprotein']], ['peri', ['Ruang periplasma', 'Periplasmic space']], ['pg', ['Peptidoglikan', 'Peptidoglycan']], ['mem', ['Membran sel', 'Cell membrane']], ['cyto', ['Sitoplasma', 'Cytoplasm']]],
   };
   const ui = document.createElement('div');
   ui.className = 'mm-g3-ui';
   ui.innerHTML = `<svg class="mm-g3-lines" aria-hidden="true"></svg>
-    <span class="mm-g3-tag is-gp" data-t="+">Gram +</span><span class="mm-g3-tag is-gn" data-t="-">Gram −</span>
+    <span class="mm-g3-tag" data-t="+">${cellWord} ${nameOf['+']}</span><span class="mm-g3-tag" data-t="-">${cellWord} ${nameOf['-']}</span>
     ${Object.entries(LABELS).map(([g, arr]) => arr.map(([id, n]) => `<span class="mm-g3-lab" data-g="${g}" data-id="${id}">${T(n)}</span>`).join('')).join('')}
     <div class="mm-g3-cap" id="g3cap">${T(['🔍 Zum masuk ke dinding sel', '🔍 Zooming into the cell wall'])}</div>
     <div class="mm-g3-tools">
@@ -203,7 +207,7 @@ export function createGram3D(host, T) {
       anchors: { lps: [half.x1, Y.omTop + 0.35, half.z1 - 0.2], porin: () => porTile.userData.porin.position.toArray(), om: [half.x1, (Y.nPeriTop + Y.omTop) / 2, half.z1], lipo: [1.2, 0.42, 0.5], peri: [half.x1, 0.35, half.z1], pg: [half.x1, pgY, half.z1], mem: [half.x1, (Y.memBot + Y.memTop) / 2, half.z1], cyto: [half.x1, -2.0, half.z1] } };
   }
 
-  const cells = { '+': buildPos(-2.35), '-': buildNeg(2.35) };
+  const cells = { '+': buildPos(swap ? 2.35 : -2.35), '-': buildNeg(swap ? -2.35 : 2.35) };
   // dye spots inside each cell
   for (const [k, c] of Object.entries(cells)) {
     c.spots = [];
@@ -262,7 +266,7 @@ export function createGram3D(host, T) {
       st['+'].io.length = 0; st['-'].io.length = 0; writeParticles();
     },
     async () => {
-      cap.innerHTML = T(['<b>3. Alkohol</b>: membran luar Gram − pecah dan gumpalan TERLEPAS. Peptidoglikan tebal Gram + mengecut dan MEMERANGKAP gumpalan.', '<b>3. Alcohol</b>: the Gram − outer membrane breaks and the clumps ESCAPE. The thick Gram + peptidoglycan shrinks and TRAPS them.']);
+      cap.innerHTML = T([`<b>3. Alkohol</b>: membran luar ${cellWord} ${nameOf['-']} pecah dan gumpalan TERLEPAS. Peptidoglikan tebal ${cellWord} ${nameOf['+']} mengecut dan MEMERANGKAP gumpalan.`, `<b>3. Alcohol</b>: the outer membrane of ${cellWord} ${nameOf['-']} breaks and the clumps ESCAPE. The thick peptidoglycan of ${cellWord} ${nameOf['+']} shrinks and TRAPS them.`]);
       wash.visible = true; wash.material.opacity = 0.5;
       await tween(1.4, t => { wash.position.y = lerp(Ng.top + 1.2, Y.memTop, ease(t)); });
       Ng.omMats.forEach(m => { m.transparent = true; m.depthWrite = false; m.needsUpdate = true; });
@@ -285,9 +289,9 @@ export function createGram3D(host, T) {
       neg.length = 0; writeParticles();
     },
     async () => {
-      cap.innerHTML = T(['<b>4. Safranin</b> mewarnakan sel Gram − yang kini tiada warna → MERAH JAMBU. Gram + kekal UNGU.', '<b>4. Safranin</b> colours the now colourless Gram − cell → PINK. Gram + stays PURPLE.']);
+      cap.innerHTML = T([`<b>4. Safranin</b> mewarnakan sel yang kini tiada warna (${cellWord} ${nameOf['-']}) → MERAH JAMBU. ${cellWord} ${nameOf['+']} kekal UNGU.`, `<b>4. Safranin</b> colours the now colourless cell (${cellWord} ${nameOf['-']}) → PINK. ${cellWord} ${nameOf['+']} stays PURPLE.`]);
       await Promise.all([rain('saf', Math.floor(N * 0.5), '+'), rain('saf', N, '-'), wait(800).then(() => Promise.all([colorTo(Ng.pgMats, COL.dyedPink, 0.85), colorTo([Ng.cytoMat], '#f08aae', 0.9)]))]);
-      cap.innerHTML = T(['🎉 <b class="mm-gp">Gram + = UNGU</b> · <b class="mm-gn">Gram − = MERAH JAMBU</b>', '🎉 <b class="mm-gp">Gram + = PURPLE</b> · <b class="mm-gn">Gram − = PINK</b>']);
+      cap.innerHTML = T([`🤔 ${cellWord} A dan ${cellWord} B — yang mana Gram +? Buat ramalan anda!`, `🤔 ${cellWord} A and ${cellWord} B — which one is Gram +? Make your prediction!`]);
     },
   ];
   const play = n => { running = true; busy = busy.then(() => { if (n === done + 1) { done = n; return STEPS[n - 1](); } }).finally(() => { running = false; }); return busy; };
@@ -302,9 +306,12 @@ export function createGram3D(host, T) {
     Ng.omMats.forEach(m => { m.opacity = 1; m.transparent = false; m.depthWrite = true; m.needsUpdate = true; });
     wash.visible = false; done = 0; busy = Promise.resolve();
     cap.innerHTML = T(['🔍 Zum masuk ke dinding sel', '🔍 Zooming into the cell wall']);
+    for (const k of ['+', '-']) { tagEl[k].textContent = `${cellWord} ${nameOf[k]}`; tagEl[k].classList.remove('is-gp', 'is-gn'); }
+    revealed = false;
     writeParticles();
   }
-  async function replay() { await busy; reset(); running = true; for (let i = 1; i <= 4; i++) { await play(i); running = true; await wait(700); } running = false; }
+  let revealed = false;
+  async function replay() { await busy; const r = revealed; reset(); revealed = r; running = true; for (let i = 1; i <= 4; i++) { await play(i); running = true; await wait(700); } running = false; if (revealed) api.reveal(); }
 
   // ---------------------------------------------------------------- view, rotation, labels, loop
   let W = 1, H = 1;
@@ -336,7 +343,7 @@ export function createGram3D(host, T) {
   cv.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
 
   const v = new THREE.Vector3();
-  const proj = (arr, grp) => { v.fromArray(typeof arr === 'function' ? arr() : arr).applyMatrix4(grp.matrixWorld).project(camera); return [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * H]; };
+  const proj = (arr, grp, mirror = false) => { v.fromArray(typeof arr === 'function' ? arr() : arr); if (mirror && Math.abs(Math.abs(v.x) - SW / 2) < 1e-6) v.x = -v.x; v.applyMatrix4(grp.matrixWorld).project(camera); return [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * H]; };
   const tagEl = { '+': ui.querySelector('[data-t="+"]'), '-': ui.querySelector('[data-t="-"]') };
   const labEls = [...ui.querySelectorAll('.mm-g3-lab')];
   svgL.innerHTML = labEls.map(() => '<line/><circle r="3.5"/>').join('');
@@ -348,9 +355,9 @@ export function createGram3D(host, T) {
     const zoomedIn = zoom > 1.35; ui.classList.toggle('is-zoomed', zoomedIn);
     if (!showLabels || zoomedIn) return;
     for (const k of ['+', '-']) {
-      const c = cells[k], side = k === '+' ? -1 : 1, edge = edgeOf(c, side) + side * 14;
+      const c = cells[k], side = c.g.position.x < 0 ? -1 : 1, edge = edgeOf(c, side) + side * 14;
       const pts = labEls.map((el, i) => ({ el, i })).filter(o => o.el.dataset.g === k)
-        .map(o => { const [ax, ay] = proj(c.anchors[o.el.dataset.id], c.g); return { ...o, ax, ay, y: ay }; }).sort((a, b) => a.y - b.y);
+        .map(o => { const [ax, ay] = proj(c.anchors[o.el.dataset.id], c.g, swap); return { ...o, ax, ay, y: ay }; }).sort((a, b) => a.y - b.y);
       for (let n = 1; n < pts.length; n++) if (pts[n].y - pts[n - 1].y < 22) pts[n].y = pts[n - 1].y + 22;
       const over = pts.length ? pts[pts.length - 1].y - (H - 12) : 0;
       if (over > 0) pts.forEach(p => { p.y -= over; });
@@ -379,8 +386,13 @@ export function createGram3D(host, T) {
   };
   raf = requestAnimationFrame(loop);
 
-  return {
+  const api = {
     play, reset, replay,
+    reveal() {
+      for (const k of ['+', '-']) { tagEl[k].textContent = `${cellWord} ${nameOf[k]} = Gram ${k === '+' ? '+' : '−'}`; tagEl[k].classList.add(k === '+' ? 'is-gp' : 'is-gn'); }
+      cap.innerHTML = T(['🎉 <b class="mm-gp">Gram + = UNGU</b> (peptidoglikan tebal) · <b class="mm-gn">Gram − = MERAH JAMBU</b> (membran luar + peptidoglikan nipis)', '🎉 <b class="mm-gp">Gram + = PURPLE</b> (thick peptidoglycan) · <b class="mm-gn">Gram − = PINK</b> (outer membrane + thin peptidoglycan)']);
+      revealed = true;
+    },
     hold: (player, x, y) => { hands.set(player, { x, y }); if (hands.size === 2) { held = null; hPinch0 = hSpread(); hZoom0 = zoom; } else { held = player; lx = x; ly = y; } },
     move: (player, x, y) => { if (!hands.has(player)) return; hands.set(player, { x, y }); if (hands.size === 2 && hPinch0 > 0) setZoom(hZoom0 * hSpread() / hPinch0); else if (held === player) { rot((x - lx) * 1.2, (y - ly) * 1.2); lx = x; ly = y; } },
     release: player => { hands.delete(player); if (held === player) held = null; if (hands.size < 2) hPinch0 = 0; },
@@ -389,4 +401,5 @@ export function createGram3D(host, T) {
     get running() { return running; },
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); cloud.dispose(); scene.traverse(o => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); },
   };
+  return api;
 }

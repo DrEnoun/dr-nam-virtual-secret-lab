@@ -174,19 +174,20 @@ export default function mount(host, ctx) {
     const R = {
       cv: { n: ['Kristal ungu', 'Crystal violet'], c: '#5b2a86', r: ['Pewarna utama — semua sel jadi ungu.', 'Primary stain — every cell turns purple.'] },
       io: { n: ['Iodin Gram', 'Gram’s iodine'], c: '#9a5b13', r: ['Mordan — "mengunci" warna ungu di dalam sel.', 'Mordant — "locks" the purple dye inside the cell.'] },
-      al: { n: ['Alkohol', 'Alcohol'], c: '#bfe0ea', r: ['Penyahwarna — sel Gram negatif hilang warna ungu.', 'Decolouriser — Gram-negative cells lose the purple.'] },
-      sa: { n: ['Safranin', 'Safranin'], c: '#e2457a', r: ['Pewarna balas — sel Gram negatif jadi merah jambu.', 'Counterstain — Gram-negative cells turn pink.'] },
+      al: { n: ['Alkohol', 'Alcohol'], c: '#bfe0ea', r: ['Penyahwarna — mencuci warna ungu daripada sesetengah sel. Perhatikan sel yang mana!', 'Decolouriser — washes the purple out of some cells. Watch which one!'] },
+      sa: { n: ['Safranin', 'Safranin'], c: '#e2457a', r: ['Pewarna balas — mewarnakan sel yang telah hilang warna ungu.', 'Counterstain — colours any cell that lost its purple.'] },
     };
     const ord = ['cv', 'io', 'al', 'sa'];
     const hint = [['Mula dengan pewarna utama yang berwarna ungu.', 'Start with the purple primary stain.'], ['Sekarang "kunci" warna ungu itu.', 'Now "lock" the purple colour in.'], ['Sekarang cuci warna keluar dari sel berdinding nipis.', 'Now wash the colour out of thin-walled cells.'], ['Akhir sekali, warnakan sel yang kini tiada warna.', 'Finally, colour the cells that are now colourless.']];
     const col = [['#f1ece2', '#f1ece2'], ['#7a48a8', '#7a48a8'], ['#40196a', '#40196a'], ['#40196a', '#efe9df'], ['#40196a', '#e2457a']];
     let step = 0, miss = 0;
+    const swap = Math.random() < 0.5; // which side the Gram + cell is on (students must predict)
     const cocci = [[60, 62], [74, 56], [70, 72], [84, 68], [56, 78], [88, 52], [98, 64], [78, 86]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8"/>`).join('');
     const rods = [[220, 58, 20], [262, 74, -30], [236, 92, 60], [282, 50, 10], [300, 92, -60], [250, 46, -70]].map(([x, y, a]) => `<rect x="${x - 14}" y="${y - 6}" width="28" height="12" rx="6" transform="rotate(${a} ${x} ${y})"/>`).join('');
     body.innerHTML = `<div class="mm-main mm-main--wide">
       <div class="mm-pic glass">
         <div class="mm-slide mm-slide--3d" id="mm-slide"><div class="mm-g3" id="mm-g3"></div></div>
-        <div class="mm-traywrap"><div class="mm-inset"><span>${T(['Slaid', 'Slide'])}</span><svg viewBox="0 0 360 150" role="img" aria-label="Slide"><rect x="6" y="14" width="348" height="104" rx="6" fill="#dff1f6" stroke="#231f20" stroke-width="3"/><g id="gp" stroke="#0003" stroke-width="1.5" fill="${col[0][0]}">${cocci}</g><g id="gn" stroke="#0003" stroke-width="1.5" fill="${col[0][1]}">${rods}</g><text x="76" y="143" text-anchor="middle" font-weight="800" font-size="15" fill="currentColor">Gram +</text><text x="262" y="143" text-anchor="middle" font-weight="800" font-size="15" fill="currentColor">Gram −</text></svg></div><div class="mm-tray">${shuffle(ord).map(k => `<div class="mm-slot"><button class="mm-bottle" data-target data-k="${k}"><svg viewBox="0 0 42 64"><rect x="15" y="2" width="12" height="10" rx="2" fill="#231f20"/><path d="M10 14h22l4 8v36a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V22z" fill="${R[k].c}" stroke="#231f20" stroke-width="2.5"/><rect x="10" y="32" width="22" height="14" rx="2" fill="#fff" opacity=".9"/></svg><span>${T(R[k].n)}</span></button></div>`).join('')}</div></div>
+        <div class="mm-traywrap"><div class="mm-inset"><span>${T(['Slaid', 'Slide'])}</span><svg viewBox="0 0 360 150" role="img" aria-label="Slide"><rect x="6" y="14" width="348" height="104" rx="6" fill="#dff1f6" stroke="#231f20" stroke-width="3"/><g id="gp" stroke="#0003" stroke-width="1.5" fill="${col[0][0]}"${swap ? ' transform="translate(184 0)"' : ''}>${cocci}</g><g id="gn" stroke="#0003" stroke-width="1.5" fill="${col[0][1]}"${swap ? ' transform="translate(-184 0)"' : ''}>${rods}</g><text id="mm-la" x="76" y="143" text-anchor="middle" font-weight="800" font-size="15" fill="currentColor">${T(['Sel A', 'Cell A'])}</text><text id="mm-lb" x="262" y="143" text-anchor="middle" font-weight="800" font-size="15" fill="currentColor">${T(['Sel B', 'Cell B'])}</text></svg></div><div class="mm-tray">${shuffle(ord).map(k => `<div class="mm-slot"><button class="mm-bottle" data-target data-k="${k}"><svg viewBox="0 0 42 64"><rect x="15" y="2" width="12" height="10" rx="2" fill="#231f20"/><path d="M10 14h22l4 8v36a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V22z" fill="${R[k].c}" stroke="#231f20" stroke-width="2.5"/><rect x="10" y="32" width="22" height="14" rx="2" fill="#fff" opacity=".9"/></svg><span>${T(R[k].n)}</span></button></div>`).join('')}</div></div>
       </div>
       <div class="mm-side">
         ${says(T(['<b>Cubit</b> botol pewarna dan bawa ke paparan 3D, kemudian <b>buka tangan</b> untuk menuang. (Atau tembak / ketuk botol.) Ikut urutan yang betul — dan lihat apa yang berlaku di dalam dinding sel!', '<b>Pinch</b> a stain bottle, carry it to the 3D view, then <b>open your hand</b> to pour. (Or shoot / tap the bottle.) Follow the right order — and watch what happens inside the cell wall!']))}
@@ -198,7 +199,7 @@ export default function mount(host, ctx) {
     const slide = body.querySelector('#mm-slide');
     // 3D zoom-in of the cell wall (loads on demand; the flat slide still works if 3D is not available)
     let g3 = null;
-    import('./gram3d.js').then(m => { if (!alive || !body.querySelector('#mm-g3')) return; g3 = m.createGram3D(body.querySelector('#mm-g3'), T); if (!g3) slide.classList.remove('mm-slide--3d'); else addCleanup(() => g3.dispose()); })
+    import('./gram3d.js').then(m => { if (!alive || !body.querySelector('#mm-g3')) return; g3 = m.createGram3D(body.querySelector('#mm-g3'), T, { swap }); if (!g3) slide.classList.remove('mm-slide--3d'); else addCleanup(() => g3.dispose()); })
       .catch(() => slide.classList.remove('mm-slide--3d'));
     {
       const box = () => body.querySelector('#mm-g3')?.getBoundingClientRect();
@@ -225,13 +226,21 @@ export default function mount(host, ctx) {
         body.querySelector('#mm-log').insertAdjacentHTML('beforeend', `<li><b>${T(R[k].n)}</b> — ${T(R[k].r)}</li>`);
         say(body, T(['✓ Betul! ', '✓ Correct! ']) + T(R[k].r));
         if (step === 4) {
-          say(body, T(['Hebat! <b>Gram +</b> kekal UNGU, <b>Gram −</b> jadi MERAH JAMBU.', 'Great! <b>Gram +</b> stays PURPLE, <b>Gram −</b> turns PINK.']));
-          const base = Math.max(20, 70 - miss * 10);
+          say(body, T(['Lihat kedua-dua sel! Satu ungu, satu merah jambu. <b>Yang mana Gram +?</b> Buat ramalan anda.', 'Look at both cells! One is purple, one is pink. <b>Which one is Gram +?</b> Make your prediction.']));
+          const base = Math.max(10, 50 - miss * 10);
           const showReplay = () => { const a = body.querySelector('#mm-g3act'); if (!a || !g3) return; a.innerHTML = btn(T(['▶ Main semula animasi 3D', '▶ Replay the 3D animation']), 'mm-small', 'id="mm-g3re"'); a.querySelector('#mm-g3re').addEventListener('click', () => g3.replay()); };
-          Promise.resolve(g3 ? g3.busy : null).then(() => setTimeout(() => alive && (showReplay(), quiz(body.querySelector('#mm-q'), ['Kenapa bakteria Gram positif kekal ungu?', 'Why do Gram-positive bacteria stay purple?'],
-            [['Dinding sel peptidoglikan yang tebal memerangkap pewarna', 'A thick peptidoglycan cell wall traps the dye'], ['Mereka tiada dinding sel', 'They have no cell wall'], ['Mereka lebih besar', 'They are bigger'], ['Mereka suka warna ungu', 'They like purple']], 0,
-            ['Gram positif ada dinding peptidoglikan tebal, jadi alkohol tidak dapat mencuci warna ungu. Gram negatif ada dinding nipis + membran luar, jadi warna ungu tercuci dan safranin mewarnakannya merah jambu.', 'Gram-positive cells have a thick peptidoglycan wall, so alcohol cannot wash the purple out. Gram-negative cells have a thin wall plus an outer membrane, so the purple washes out and safranin turns them pink.'],
-            ok => finish(0, base + (ok ? 30 : 0), T([`Kesilapan urutan: ${miss}`, `Order mistakes: ${miss}`])))), g3 ? 1200 : 500));
+          const reveal = () => {
+            g3?.reveal();
+            const gA = swap ? 'Gram −' : 'Gram +', gB = swap ? 'Gram +' : 'Gram −';
+            body.querySelector('#mm-la').textContent = T(['Sel A', 'Cell A']) + ' = ' + gA; body.querySelector('#mm-lb').textContent = T(['Sel B', 'Cell B']) + ' = ' + gB;
+          };
+          Promise.resolve(g3 ? g3.busy : null).then(() => setTimeout(() => alive && quiz(body.querySelector('#mm-q'), ['Ramalan: sel yang mana Gram positif (Gram +)?', 'Predict: which cell is Gram positive (Gram +)?'],
+            [['Sel A', 'Cell A'], ['Sel B', 'Cell B']], swap ? 1 : 0,
+            [`Sel ${swap ? 'B' : 'A'} kekal UNGU selepas alkohol — peptidoglikannya yang tebal memerangkap pewarna. Jadi ia Gram +. Sel ${swap ? 'A' : 'B'} hilang warna ungu, kemudian safranin menjadikannya MERAH JAMBU — ia Gram −.`, `Cell ${swap ? 'B' : 'A'} stays PURPLE after the alcohol — its thick peptidoglycan traps the dye. So it is Gram +. Cell ${swap ? 'A' : 'B'} lost the purple, then safranin turned it PINK — it is Gram −.`],
+            predicted => { reveal(); showReplay(); quiz(body.querySelector('#mm-q'), ['Kenapa bakteria Gram positif kekal ungu?', 'Why do Gram-positive bacteria stay purple?'],
+              [['Dinding sel peptidoglikan yang tebal memerangkap pewarna', 'A thick peptidoglycan cell wall traps the dye'], ['Mereka tiada dinding sel', 'They have no cell wall'], ['Mereka lebih besar', 'They are bigger'], ['Mereka suka warna ungu', 'They like purple']], 0,
+              ['Gram positif ada dinding peptidoglikan tebal, jadi alkohol tidak dapat mencuci warna ungu. Gram negatif ada dinding nipis + membran luar, jadi warna ungu tercuci dan safranin mewarnakannya merah jambu.', 'Gram-positive cells have a thick peptidoglycan wall, so alcohol cannot wash the purple out. Gram-negative cells have a thin wall plus an outer membrane, so the purple washes out and safranin turns them pink.'],
+              ok => finish(0, base + (predicted ? 20 : 0) + (ok ? 30 : 0), T([`Kesilapan urutan: ${miss} · Ramalan ${predicted ? 'betul ✓' : 'salah ✗'}`, `Order mistakes: ${miss} · Prediction ${predicted ? 'right ✓' : 'wrong ✗'}`]))); }), g3 ? 1200 : 500));
         }
       } else {
         miss++; sound.wrong();
@@ -287,7 +296,7 @@ export default function mount(host, ctx) {
           <p class="mm-count">${T(['Slaid', 'Slide'])} ${r + 1} / ${rounds.length} · ${T(['Mata', 'Points'])}: ${pts}</p>
           ${says(T(['Imej kabur! <b>Cubit tombol fokus</b> dan gerakkan tangan ke atas atau ke bawah sehingga jelas. (Atau seret tombol.)', 'It is blurry! <b>Pinch the focus knob</b> and move your hand up or down until it is sharp. (Or drag the knob.)']))}
           <div class="mm-ask" id="mm-ask" aria-disabled="true">
-            <h3>1. ${T(['Warna sel?', 'Cell colour?'])}</h3><div class="mm-two" id="g">${btn(T(['Ungu → Gram +', 'Purple → Gram +']), 'mm-opt', 'data-v="+"')}${btn(T(['Merah jambu → Gram −', 'Pink → Gram −']), 'mm-opt', 'data-v="-"')}</div>
+            <h3>1. ${T(['Gram positif atau Gram negatif?', 'Gram positive or Gram negative?'])}</h3><div class="mm-two" id="g">${btn('Gram +', 'mm-opt', 'data-v="+"')}${btn('Gram −', 'mm-opt', 'data-v="-"')}</div>
             <h3>2. ${T(['Bentuk sel?', 'Cell shape?'])}</h3><div class="mm-two" id="s">${btn(T(['Kokus (bulat)', 'Coccus (round)']), 'mm-opt', 'data-v="c"')}${btn(T(['Basilus (rod)', 'Bacillus (rod)']), 'mm-opt', 'data-v="b"')}</div>
             <div class="lw-actions">${btn(T(['Semak', 'Check']), 'mm-go', 'id="mm-chk" disabled')}</div>
           </div>

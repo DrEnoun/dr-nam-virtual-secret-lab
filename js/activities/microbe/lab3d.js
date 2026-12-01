@@ -322,7 +322,7 @@ export function lab3d(body, A) {
     });
     gp.position.x = -2.3; gn.position.x = 2.3;
     const g = new THREE.Group(); g.add(gp, gn);
-    show(g, { tags: [{ html: 'Gram +', cls: 'is-big', p: new THREE.Vector3(-2.3, 2.1, 0) }, { html: 'Gram −', cls: 'is-big', p: new THREE.Vector3(2.3, 2.1, 0) }] });
+    show(g, { tags: [{ html: '<i>Staphylococcus</i>', cls: 'is-big', p: new THREE.Vector3(-2.3, 2.1, 0) }, { html: '<i>E. coli</i>', cls: 'is-big', p: new THREE.Vector3(2.3, 2.1, 0) }] });
     root.rotation.set(0.15, 0, 0);
     const colorOf = { '+': new THREE.Color(D.gramColour['+']), '-': new THREE.Color(D.gramColour['-']), n: new THREE.Color('#efe9df') };
     const target = [colorOf.n, colorOf.n];
@@ -331,7 +331,7 @@ export function lab3d(body, A) {
     gn.traverse(o => { if (o.isMesh) mats[1].push(o.material); });
     anim = dt => { [0, 1].forEach(k => mats[k].forEach(m => m.color.lerp(target[k], Math.min(1, dt * 3)))); };
     let step = 0;
-    side.innerHTML = `${says(T(['Ini sel <b>Staphylococcus</b> (Gram +) dan <b>E. coli</b> (Gram −) yang belum diwarnakan. <b>Tembak</b> botol mengikut urutan 1 → 4.', 'These are unstained <b>Staphylococcus</b> (Gram +) and <b>E. coli</b> (Gram −) cells. <b>Shoot</b> the bottles in order 1 → 4.']))}
+    side.innerHTML = `${says(T(['Ini sel <b>Staphylococcus</b> dan <b>E. coli</b> yang belum diwarnakan. Yang mana Gram +? <b>Tembak</b> botol mengikut urutan 1 → 4 dan ramalkan!', 'These are unstained <b>Staphylococcus</b> and <b>E. coli</b> cells. Which one is Gram +? <b>Shoot</b> the bottles in order 1 → 4 and predict!']))}
       <div class="mm-steps">${D.stain.map((r, i) => `<button class="sticker mm-small mm-step" data-target data-i="${i}"><i class="mm-dot" style="background:${r.c}"></i>${i + 1}. ${T(r.n)}</button>`).join('')}</div>
       <ol class="mm-log" id="slog"></ol>
       <div class="lw-actions">${btn(T(['↺ Mula semula', '↺ Start again']), 'mm-small', 'id="sreset"')}</div>`;
@@ -345,7 +345,7 @@ export function lab3d(body, A) {
       target[0] = colorOf[r.after[0]]; target[1] = colorOf[r.after[1]];
       log.insertAdjacentHTML('beforeend', `<li><b>${T(r.n)}</b></li>`);
       say(side, `<b>${i + 1}. ${T(r.n)}</b> — ${T(r.f)}`);
-      if (step === 4) setTimeout(() => alive && tab === 'stain' && say(side, T(['🎉 Siap! <b class="mm-gp">Gram + = UNGU</b> (span tebal memerangkap pewarna). <b class="mm-gn">Gram − = MERAH JAMBU</b> (warna ungu tercuci, kemudian safranin). Lihat tab <b>Dinding sel</b> untuk melihat sebabnya.', '🎉 Done! <b class="mm-gp">Gram + = PURPLE</b> (the thick sponge traps the dye). <b class="mm-gn">Gram − = PINK</b> (the purple washes out, then safranin). Open the <b>Cell walls</b> tab to see why.'])), 1200);
+      if (step === 4) setTimeout(() => alive && tab === 'stain' && say(side, T(['🎉 Siap! Adakah ramalan anda betul? <i>Staphylococcus</i> = <b class="mm-gp">Gram + (UNGU)</b> — span tebal memerangkap pewarna. <i>E. coli</i> = <b class="mm-gn">Gram − (MERAH JAMBU)</b> — warna ungu tercuci, kemudian safranin. Lihat tab <b>Dinding sel</b> untuk melihat sebabnya.', '🎉 Done! Was your prediction right? <i>Staphylococcus</i> = <b class="mm-gp">Gram + (PURPLE)</b> — the thick sponge traps the dye. <i>E. coli</i> = <b class="mm-gn">Gram − (PINK)</b> — the purple washes out, then safranin. Open the <b>Cell walls</b> tab to see why.'])), 1200);
     }));
     side.querySelector('#sreset').addEventListener('click', () => { sound.select(); stain(); });
   }

@@ -275,3 +275,4 @@
 .mm-main--wide { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 @media (max-width: 900px) { .mm-main--wide { grid-template-columns: minmax(0, 1fr); } }
 .mm-g3-ui.is-zoomed .mm-g3-lab, .mm-g3-ui.is-zoomed .mm-g3-lines { display: none; }
+.mm-g3-ui .mm-g3-tag:not(.is-gp):not(.is-gn) { background: #33475f; }
