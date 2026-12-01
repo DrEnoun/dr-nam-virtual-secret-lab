@@ -254,3 +254,20 @@
 .mm-g3-cap { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); width: min(94%, 640px); text-align: center; font-size: max(14px, calc(var(--u) * 1.7)); line-height: 1.3; color: #231f20; background: rgba(240, 246, 255, .94); border: 2px solid var(--sticker-ink); border-radius: 12px; padding: 5px 12px; }
 .mm-gp { color: #5b2a86; } .mm-gn { color: #c22d63; }
 @media (max-width: 600px) { .mm-g3-lab { display: none; } .mm-slide--3d .mm-g3 { height: 52vh; } }
+
+/* Gram stain 3D — textbook-diagram look (light background, white label pills, leader lines) */
+.mm-slide--3d .mm-g3 { background: radial-gradient(ellipse at 50% 30%, #f7fafd, #dde7f1 60%, #c6d4e3); height: min(52vh, 470px); min-height: 300px; }
+.mm-g3-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mm-g3-lines line { stroke: #1d3557; stroke-width: 1.3; transition: opacity .4s; }
+.mm-g3-lines circle { fill: #fff; stroke: #1d3557; stroke-width: 1.5; transition: opacity .4s; }
+.mm-g3-ui .mm-g3-lab { color: #13263f; background: rgba(255, 255, 255, .95); border: 1.5px solid #9fb2c8; border-radius: 9px; padding: 2px 8px; font-size: max(11px, calc(var(--u) * 1.3)); box-shadow: 0 2px 6px rgba(20, 40, 70, .12); }
+.mm-g3-ui .mm-g3-tag { color: #fff; border: 0; padding: 3px 16px; font-size: max(15px, calc(var(--u) * 1.9)); box-shadow: 0 3px 8px rgba(20, 40, 70, .25); }
+.mm-g3-tag.is-gp { background: #1d3f73; }
+.mm-g3-tag.is-gn { background: #8e1650; }
+.mm-g3-ui .mm-g3-cap { top: auto; bottom: 8px; background: rgba(255, 255, 255, .95); border: 1.5px solid #9fb2c8; color: #13263f; box-shadow: 0 2px 8px rgba(20, 40, 70, .15); }
+.mm-g3-lbtn { position: absolute; top: 8px; right: 8px; pointer-events: auto; font: 700 13px var(--font-body); color: #13263f; background: #fff; border: 1.5px solid #9fb2c8; border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+.mm-g3-lbtn[aria-pressed="true"] { background: #d4ff3a; border-color: #231f20; }
+.mm-g3-ui.no-labels .mm-g3-lab, .mm-g3-ui.no-labels .mm-g3-lines { display: none; }
+@media (max-width: 600px) { .mm-g3-ui .mm-g3-lab { display: block; } .mm-g3-ui.no-labels .mm-g3-lab { display: none; } .mm-slide--3d .mm-g3 { height: 56vh; } }
+.mm-main--wide { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+@media (max-width: 900px) { .mm-main--wide { grid-template-columns: minmax(0, 1fr); } }
