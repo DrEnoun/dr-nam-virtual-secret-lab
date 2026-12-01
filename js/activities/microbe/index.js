@@ -185,24 +185,41 @@ export default function mount(host, ctx) {
     const rods = [[220, 58, 20], [262, 74, -30], [236, 92, 60], [282, 50, 10], [300, 92, -60], [250, 46, -70]].map(([x, y, a]) => `<rect x="${x - 14}" y="${y - 6}" width="28" height="12" rx="6" transform="rotate(${a} ${x} ${y})"/>`).join('');
     body.innerHTML = `<div class="mm-main">
       <div class="mm-pic glass">
-        <div class="mm-slide" id="mm-slide"><svg viewBox="0 0 360 150" role="img" aria-label="Slide"><rect x="6" y="14" width="348" height="104" rx="6" fill="#dff1f6" stroke="#231f20" stroke-width="3"/><g id="gp" stroke="#0003" stroke-width="1.5" fill="${col[0][0]}">${cocci}</g><g id="gn" stroke="#0003" stroke-width="1.5" fill="${col[0][1]}">${rods}</g><text x="76" y="143" text-anchor="middle" font-weight="800" font-size="15" fill="currentColor">Gram +</text><text x="262" y="143" text-anchor="middle" font-weight="800" font-size="15" fill="currentColor">Gram −</text></svg><span class="mm-drop">${T(['Lepaskan botol di sini', 'Drop the bottle here'])}</span></div>
-        <div class="mm-tray">${shuffle(ord).map(k => `<div class="mm-slot"><button class="mm-bottle" data-target data-k="${k}"><svg viewBox="0 0 42 64"><rect x="15" y="2" width="12" height="10" rx="2" fill="#231f20"/><path d="M10 14h22l4 8v36a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V22z" fill="${R[k].c}" stroke="#231f20" stroke-width="2.5"/><rect x="10" y="32" width="22" height="14" rx="2" fill="#fff" opacity=".9"/></svg><span>${T(R[k].n)}</span></button></div>`).join('')}</div>
+        <div class="mm-slide mm-slide--3d" id="mm-slide"><div class="mm-g3" id="mm-g3"></div></div>
+        <div class="mm-traywrap"><div class="mm-inset"><span>${T(['Slaid', 'Slide'])}</span><svg viewBox="0 0 360 150" role="img" aria-label="Slide"><rect x="6" y="14" width="348" height="104" rx="6" fill="#dff1f6" stroke="#231f20" stroke-width="3"/><g id="gp" stroke="#0003" stroke-width="1.5" fill="${col[0][0]}">${cocci}</g><g id="gn" stroke="#0003" stroke-width="1.5" fill="${col[0][1]}">${rods}</g><text x="76" y="143" text-anchor="middle" font-weight="800" font-size="15" fill="currentColor">Gram +</text><text x="262" y="143" text-anchor="middle" font-weight="800" font-size="15" fill="currentColor">Gram −</text></svg></div><div class="mm-tray">${shuffle(ord).map(k => `<div class="mm-slot"><button class="mm-bottle" data-target data-k="${k}"><svg viewBox="0 0 42 64"><rect x="15" y="2" width="12" height="10" rx="2" fill="#231f20"/><path d="M10 14h22l4 8v36a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V22z" fill="${R[k].c}" stroke="#231f20" stroke-width="2.5"/><rect x="10" y="32" width="22" height="14" rx="2" fill="#fff" opacity=".9"/></svg><span>${T(R[k].n)}</span></button></div>`).join('')}</div></div>
       </div>
       <div class="mm-side">
-        ${says(T(['<b>Cubit</b> botol pewarna dan bawa ke slaid, kemudian <b>buka tangan</b> untuk menuang. (Atau tembak / ketuk botol.) Ikut urutan yang betul!', '<b>Pinch</b> a stain bottle, carry it to the slide, then <b>open your hand</b> to pour. (Or shoot / tap the bottle.) Follow the right order!']))}
+        ${says(T(['<b>Cubit</b> botol pewarna dan bawa ke paparan 3D, kemudian <b>buka tangan</b> untuk menuang. (Atau tembak / ketuk botol.) Ikut urutan yang betul — dan lihat apa yang berlaku di dalam dinding sel!', '<b>Pinch</b> a stain bottle, carry it to the 3D view, then <b>open your hand</b> to pour. (Or shoot / tap the bottle.) Follow the right order — and watch what happens inside the cell wall!']))}
         <ol class="mm-log" id="mm-log"></ol>
+        <div class="lw-actions" id="mm-g3act"></div>
         <div id="mm-q"></div>
       </div></div>`;
     guardLogos(body);
     const slide = body.querySelector('#mm-slide');
+    // 3D zoom-in of the cell wall (loads on demand; the flat slide still works if 3D is not available)
+    let g3 = null;
+    import('./gram3d.js').then(m => { if (!alive || !body.querySelector('#mm-g3')) return; g3 = m.createGram3D(body.querySelector('#mm-g3'), T); if (!g3) slide.classList.remove('mm-slide--3d'); else addCleanup(() => g3.dispose()); })
+      .catch(() => slide.classList.remove('mm-slide--3d'));
+    {
+      const box = () => body.querySelector('#mm-g3')?.getBoundingClientRect();
+      const inBox = (x, y) => { const r = box(); return r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+      let gp = null;
+      const onGrab = e => { if (g3 && gp === null && inBox(e.detail.x, e.detail.y) && !document.querySelector('.mm-bottle.is-dragging')) { gp = e.detail.player; g3.hold(gp, e.detail.x, e.detail.y); } };
+      const onMove = e => { if (g3 && gp === e.detail.player) g3.move(gp, e.detail.x, e.detail.y); };
+      const onRel = e => { if (g3 && gp === e.detail.player) { g3.release(gp); gp = null; } };
+      document.addEventListener('gesture-grab', onGrab); document.addEventListener('gesture-move', onMove); document.addEventListener('gesture-release', onRel);
+      addCleanup(() => { document.removeEventListener('gesture-grab', onGrab); document.removeEventListener('gesture-move', onMove); document.removeEventListener('gesture-release', onRel); });
+    }
     const paint = () => { body.querySelector('#gp').setAttribute('fill', col[step][0]); body.querySelector('#gn').setAttribute('fill', col[step][1]); };
     const home = b => { b.style.left = '0px'; b.style.top = '0px'; };
     const overSlide = (x, y) => { const r = slide.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
     function pour(b) {
       if (b.disabled || step >= 4) return;
+      if (g3 && g3.running) { say(body, T(['👀 Tunggu sekejap — tengok dulu animasi 3D!', '👀 Wait a moment — watch the 3D animation first!'])); return; }
       const k = b.dataset.k;
       if (k === ord[step]) {
         step++; paint(); sound.pop();
+        if (g3) g3.play(step);
         b.disabled = true; b.classList.add('is-used');
         slide.classList.remove('is-pour'); void slide.offsetWidth; slide.classList.add('is-pour');
         body.querySelector('#mm-log').insertAdjacentHTML('beforeend', `<li><b>${T(R[k].n)}</b> — ${T(R[k].r)}</li>`);
@@ -210,10 +227,11 @@ export default function mount(host, ctx) {
         if (step === 4) {
           say(body, T(['Hebat! <b>Gram +</b> kekal UNGU, <b>Gram −</b> jadi MERAH JAMBU.', 'Great! <b>Gram +</b> stays PURPLE, <b>Gram −</b> turns PINK.']));
           const base = Math.max(20, 70 - miss * 10);
-          setTimeout(() => alive && quiz(body.querySelector('#mm-q'), ['Kenapa bakteria Gram positif kekal ungu?', 'Why do Gram-positive bacteria stay purple?'],
+          const showReplay = () => { const a = body.querySelector('#mm-g3act'); if (!a || !g3) return; a.innerHTML = btn(T(['▶ Main semula animasi 3D', '▶ Replay the 3D animation']), 'mm-small', 'id="mm-g3re"'); a.querySelector('#mm-g3re').addEventListener('click', () => g3.replay()); };
+          Promise.resolve(g3 ? g3.busy : null).then(() => setTimeout(() => alive && (showReplay(), quiz(body.querySelector('#mm-q'), ['Kenapa bakteria Gram positif kekal ungu?', 'Why do Gram-positive bacteria stay purple?'],
             [['Dinding sel peptidoglikan yang tebal memerangkap pewarna', 'A thick peptidoglycan cell wall traps the dye'], ['Mereka tiada dinding sel', 'They have no cell wall'], ['Mereka lebih besar', 'They are bigger'], ['Mereka suka warna ungu', 'They like purple']], 0,
             ['Gram positif ada dinding peptidoglikan tebal, jadi alkohol tidak dapat mencuci warna ungu. Gram negatif ada dinding nipis + membran luar, jadi warna ungu tercuci dan safranin mewarnakannya merah jambu.', 'Gram-positive cells have a thick peptidoglycan wall, so alcohol cannot wash the purple out. Gram-negative cells have a thin wall plus an outer membrane, so the purple washes out and safranin turns them pink.'],
-            ok => finish(0, base + (ok ? 30 : 0), T([`Kesilapan urutan: ${miss}`, `Order mistakes: ${miss}`]))), 500);
+            ok => finish(0, base + (ok ? 30 : 0), T([`Kesilapan urutan: ${miss}`, `Order mistakes: ${miss}`])))), g3 ? 1200 : 500));
         }
       } else {
         miss++; sound.wrong();
