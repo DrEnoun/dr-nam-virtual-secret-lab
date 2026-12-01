@@ -51,6 +51,13 @@ export const activities = [
   },
   // ---- STEM Tour (enrichment, not part of the study)
   {
+    id: 'microbe',
+    topic: 'stem',
+    doodle: 'microbe',
+    status: 'ready',
+    load: () => import('./microbe/index.js'),
+  },
+  {
     id: 'hybrid',
     duo: true,
     topic: 'stem',

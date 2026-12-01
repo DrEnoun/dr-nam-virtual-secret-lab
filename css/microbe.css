@@ -1,0 +1,120 @@
+/* STEM Tour — Microbe Mission. Uses the Dr. NAM tokens (css/tokens.css) and the shared lw-* / sticker styles. */
+.screen--activity:has(.mm) { display: block; overflow-y: auto; padding: calc(var(--u) * 1.6) calc(var(--u) * 2.4) calc(var(--u) * 4); }
+.activity-host:has(.mm) { height: auto; min-height: 100%; }
+.mm { display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); max-width: 1400px; margin: 0 auto; }
+.mm-top .lw-title { margin-right: auto; }
+.mm-score { font-family: var(--font-display); font-weight: 800; font-size: max(16px, calc(var(--u) * 2.2)); background: var(--spark-400); color: var(--on-spark); border: 3px solid var(--sticker-ink); border-radius: var(--radius-pill); padding: 4px 16px; box-shadow: var(--shadow-contact); white-space: nowrap; }
+.mm-top .mm-back { --tilt: 1.5deg; min-height: calc(var(--u) * 5.6); }
+.mm-body { display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); }
+.mm-says { max-width: 1000px; }
+.mm-says .drnam-says__text small { opacity: .8; }
+
+/* Team + mission cards */
+.mm-team { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: calc(var(--u) * 1.4) calc(var(--u) * 2); }
+.mm-team label { font-family: var(--font-display); font-weight: 800; color: var(--title-accent); font-size: max(17px, calc(var(--u) * 2.2)); }
+.mm-team input { flex: 1 1 260px; font: inherit; font-size: max(17px, calc(var(--u) * 2.1)); padding: 10px 16px; border-radius: var(--radius-pill); border: 3px solid var(--sticker-ink); background: var(--sticker-fill); color: var(--sticker-ink); min-height: 48px; }
+.mm-team input:focus-visible { outline: 4px solid var(--spark-400); outline-offset: 2px; }
+.mm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: calc(var(--u) * 2.2); }
+.mm-card { flex-direction: row !important; justify-content: flex-start !important; gap: calc(var(--u) * 1.8) !important; text-align: left; padding: calc(var(--u) * 1.6) !important; min-height: calc(var(--u) * 13) !important; position: relative; }
+.mm-grid .mm-card:nth-child(odd) { --tilt: -1.6deg; }
+.mm-grid .mm-card:nth-child(even) { --tilt: 1.6deg; }
+.mm-card__icon { flex: none; width: calc(var(--u) * 9); height: calc(var(--u) * 9); min-width: 56px; min-height: 56px; }
+.mm-card__icon svg { width: 100%; height: 100%; }
+.mm-card__text { display: grid; gap: 4px; flex: 1; }
+.mm-card__text b { font-size: max(19px, calc(var(--u) * 2.7)); font-weight: 800; line-height: 1.05; }
+.mm-card__text small { font-size: max(13px, calc(var(--u) * 1.5)) !important; }
+.mm-card__score { flex: none; align-self: center; font-size: max(14px, calc(var(--u) * 1.8)); padding: 4px 12px; border-radius: var(--radius-pill); border: 2px solid var(--sticker-ink); }
+.mm-card.is-done .mm-card__score { background: var(--spark-400); color: var(--on-spark); }
+.mm-card.is-next { box-shadow: var(--sticker-shadow), 0 0 0 4px var(--bright-blue-400), 0 0 28px var(--bright-blue-400); }
+.mm-actions .sticker, .mm-go { --tilt: -1.5deg; }
+.mm-go:not(:disabled) { background: var(--spark-400); color: var(--on-spark); }
+.sticker:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.mm-small { min-height: calc(var(--u) * 5) !important; font-size: max(14px, calc(var(--u) * 1.6)) !important; }
+
+/* Mission layout: picture left, Dr. NAM + controls right */
+.mm-main { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: calc(var(--u) * 2.4); align-items: start; }
+.mm-pic { padding: calc(var(--u) * 2); display: grid; gap: calc(var(--u) * 2); justify-items: center; }
+.mm-pic > svg, .mm-plate { width: 100%; max-width: 560px; height: auto; color: var(--ink); }
+.mm-side { display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); }
+.mm-side h3, .mm-quiz h3 { font-size: max(19px, calc(var(--u) * 2.6)); color: var(--ink-deep); line-height: 1.15; margin: 0; }
+.mm-count { margin: 0; font-family: var(--font-display); font-weight: 700; color: var(--title-accent); font-size: max(15px, calc(var(--u) * 1.9)); }
+.mm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 1.6); margin: 6px 0 4px; }
+.mm-opts { display: grid; gap: calc(var(--u) * 1.4); margin-top: calc(var(--u) * 1.4); }
+.mm-opt { width: 100%; text-align: center; }
+.mm-opts .mm-opt:nth-child(odd), .mm-two .mm-opt:nth-child(odd) { --tilt: -1deg; }
+.mm-opts .mm-opt:nth-child(even), .mm-two .mm-opt:nth-child(even) { --tilt: 1deg; }
+.mm-opt.is-right { background: var(--spark-400); color: var(--on-spark); opacity: 1; }
+.mm-opt.is-right::before { content: "✓ "; }
+.mm-opt.is-wrong { background: var(--coral-400); color: var(--sticker-ink); opacity: 1; }
+.mm-opt.is-wrong::before { content: "✗ "; }
+.mm-quiz { padding: calc(var(--u) * 2); display: grid; gap: 8px; }
+.mm-why { display: grid; gap: calc(var(--u) * 1.4); margin-top: calc(var(--u) * 1.2); }
+.mm-solo { max-width: 1000px; display: grid; gap: calc(var(--u) * 1.6); }
+.mm-center small { font-size: .45em; }
+.mm-task { color: var(--title-accent) !important; }
+
+/* Mission 1 */
+.mm-slide { position: relative; width: 100%; max-width: 560px; border-radius: var(--radius-md); padding: 6px; border: 3px dashed var(--glass-edge); transition: border-color .2s, box-shadow .2s; }
+.mm-slide svg { width: 100%; height: auto; display: block; color: var(--ink); }
+.mm-slide.is-hover { border-color: var(--spark-400); box-shadow: 0 0 24px var(--bright-blue-400); }
+.mm-slide.is-pour { animation: mm-pour .5s; }
+@keyframes mm-pour { 40% { transform: scale(1.03); } }
+.mm-drop { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); font-size: max(13px, calc(var(--u) * 1.5)); background: var(--surface-050); color: var(--title-accent); padding: 2px 10px; border-radius: var(--radius-pill); white-space: nowrap; }
+.mm-tray { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 1.6); width: 100%; max-width: 560px; }
+.mm-slot { position: relative; height: calc(var(--u) * 17); min-height: 120px; border-radius: var(--radius-md); border: 2px dashed var(--glass-edge); }
+.mm-bottle { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: grid; justify-items: center; align-content: center; gap: 4px; background: var(--sticker-fill); color: var(--sticker-ink); border: 3px solid var(--sticker-ink); border-radius: var(--radius-md); box-shadow: var(--sticker-shadow); font-family: var(--font-display); font-weight: 700; font-size: max(13px, calc(var(--u) * 1.6)); line-height: 1.05; cursor: grab; touch-action: none; padding: 6px 4px; text-align: center; }
+.mm-bottle svg { width: 42%; max-width: 46px; height: auto; }
+.mm-bottle.is-aimed { transform: translateY(-4px) scale(1.05); }
+.mm-bottle.is-dragging { z-index: 20; cursor: grabbing; transform: rotate(-12deg) scale(1.08); box-shadow: var(--shadow-spark); transition: none; }
+.mm-bottle.is-used { opacity: .4; pointer-events: none; box-shadow: none; }
+.mm-shake { animation: mm-shake .35s; }
+@keyframes mm-shake { 25% { translate: -7px 0; } 75% { translate: 7px 0; } }
+.mm-log { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; }
+.mm-log li::marker { color: var(--spark-ink); font-family: var(--font-display); font-weight: 800; }
+
+/* Mission 2 */
+.mm-scope { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.mm-field svg { width: 100%; max-width: 460px; height: auto; display: block; transition: filter .08s; }
+.mm-knob { display: grid; justify-items: center; gap: 8px; font-family: var(--font-display); font-weight: 800; color: var(--title-accent); padding: 10px; border-radius: var(--radius-pill); border: 3px solid transparent; }
+.mm-knob.is-aimed, .mm-knob.is-held { border-color: var(--spark-400); box-shadow: 0 0 24px var(--bright-blue-400); }
+.mm-track { position: relative; width: 44px; height: min(46vh, 340px); min-height: 220px; border-radius: var(--radius-pill); background: repeating-linear-gradient(0deg, var(--surface-100) 0 10px, var(--sky-300) 10px 12px); border: 3px solid var(--sticker-ink); cursor: ns-resize; touch-action: none; }
+.mm-track i { position: absolute; left: 50%; width: 64px; height: 30px; transform: translate(-50%, -50%); background: var(--spark-400); border: 3px solid var(--sticker-ink); border-radius: 10px; box-shadow: var(--shadow-contact); }
+.mm-ask[aria-disabled="true"] { opacity: .5; }
+.mm-ask { display: grid; gap: 6px; }
+
+/* Mission 3 */
+.mm-hand { position: relative; width: 100%; max-width: 440px; touch-action: none; }
+.mm-hand canvas { width: 100%; display: block; border-radius: var(--radius-lg); border: 3px solid var(--sticker-ink); cursor: grab; touch-action: none; }
+.mm-soap { position: absolute; width: 58px; height: 38px; margin: -19px 0 0 -29px; border-radius: 14px; background: radial-gradient(circle at 30% 30%, #fff, #b9f3ea); border: 3px solid var(--sticker-ink); box-shadow: 0 0 20px #b9f3ea; pointer-events: none; }
+.mm-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: calc(var(--u) * 1.4) calc(var(--u) * 2); font-family: var(--font-display); font-size: max(17px, calc(var(--u) * 2.2)); }
+.mm-hud .tag { font-size: max(16px, calc(var(--u) * 2)); }
+.mm-meter { flex-basis: 100%; min-height: 14px; }
+.mm-meter i { width: 0; transition: width .2s; }
+
+/* Mission 4 */
+.mm-disc { cursor: pointer; }
+.mm-disc.is-aimed .mm-disc__dot { fill: var(--spark-400); stroke-width: 3; }
+.mm-disc.is-right .mm-disc__dot { fill: var(--spark-400); stroke-width: 4; }
+
+/* Results */
+.mm-cert { padding: calc(var(--u) * 3); display: grid; gap: calc(var(--u) * 1.2); justify-items: center; text-align: center; border: 3px dashed var(--spark-400); }
+.mm-name { font-size: max(28px, calc(var(--u) * 5)); color: var(--ink-deep); margin: 0; line-height: 1; }
+.mm-rank { font-family: var(--font-display); font-weight: 800; font-size: max(22px, calc(var(--u) * 3.2)); color: var(--title-accent); margin: 0; }
+.mm-bar { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; text-align: left; }
+.mm-board { padding: calc(var(--u) * 2.4); }
+.mm-board h3 { color: var(--title-accent); font-size: max(22px, calc(var(--u) * 3)); margin: 0 0 10px; }
+.mm-board ol { margin: 0 0 12px; padding-left: 1.6em; display: grid; gap: 6px; font-size: max(17px, calc(var(--u) * 2.1)); }
+.mm-board li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--glass-edge); padding-bottom: 4px; }
+.mm-board li::marker { color: var(--spark-ink); font-weight: 800; }
+.mm-board li b { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 900px) {
+  .screen--activity:has(.mm) { padding: 10px 14px 28px; }
+  .mm-main { grid-template-columns: minmax(0, 1fr); }
+  .mm-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mm-track { height: 240px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-slide.is-pour, .mm-shake { animation: none; }
+  .mm-grid .mm-card { --tilt: 0deg; }
+}

@@ -378,5 +378,7 @@
   "shooter.winner": "Pemain {p} menang!",
   "hub.chip.on": "✓ Study Hub: {name}",
   "hub.chip.off": "Log masuk ke Study Hub supaya permainan anda dikira",
-  "hub.counted": "Disimpan ke Study Hub anda"
+  "hub.counted": "Disimpan ke Study Hub anda",
+  "activity.microbe.title": "Misi Mikrob",
+  "activity.microbe.desc": "Jelajah STEM: pewarnaan Gram, mikroskop, Glo Germ & cuci tangan, ujian antibiotik."
 }

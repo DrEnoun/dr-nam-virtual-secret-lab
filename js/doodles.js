@@ -25,5 +25,7 @@ export const doodles = {
   forces: svg(`<circle cx="11" cy="17" r="6"/><circle cx="37" cy="31" r="6"/>
     <path d="M16 21 20 24M28 27l4 3" /><path d="M22 25.5h0M25 27.5h0" stroke-width="4"/>
     <path d="M6 33a5 5 0 0 0 8 3M34 12a5 5 0 0 1 8 3"/>`),
+  microbe: svg(`<rect x="9" y="17" width="30" height="14" rx="7"/><path d="M39 24c3 0 3 5 6 5M9 24c-3 0-3-5-6-5M17 17l-2-6M31 17l2-6M17 31l-2 6M31 31l2 6"/>
+    <circle cx="18" cy="24" r="1.8" fill="currentColor"/><circle cx="26" cy="22" r="1.6" fill="currentColor"/><circle cx="31" cy="26" r="1.4" fill="currentColor"/>`),
   electron: svg(`<circle cx="24" cy="24" r="9" fill="currentColor"/><path d="M20 24h8"/>`),
 };

@@ -378,5 +378,7 @@
   "shooter.winner": "Player {p} wins!",
   "hub.chip.on": "✓ Study Hub: {name}",
   "hub.chip.off": "Sign in to the Study Hub to count your games",
-  "hub.counted": "Saved to your Study Hub"
+  "hub.counted": "Saved to your Study Hub",
+  "activity.microbe.title": "Microbe Mission",
+  "activity.microbe.desc": "STEM Tour: Gram stain, microscope, Glo Germ hand washing and antibiotic tests."
 }
