@@ -203,10 +203,10 @@ export default function mount(host, ctx) {
     {
       const box = () => body.querySelector('#mm-g3')?.getBoundingClientRect();
       const inBox = (x, y) => { const r = box(); return r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
-      let gp = null;
-      const onGrab = e => { if (g3 && gp === null && inBox(e.detail.x, e.detail.y) && !document.querySelector('.mm-bottle.is-dragging')) { gp = e.detail.player; g3.hold(gp, e.detail.x, e.detail.y); } };
-      const onMove = e => { if (g3 && gp === e.detail.player) g3.move(gp, e.detail.x, e.detail.y); };
-      const onRel = e => { if (g3 && gp === e.detail.player) { g3.release(gp); gp = null; } };
+      const gps = new Set(); // one hand pinching turns the view; two hands pinching zoom (spread apart = zoom in)
+      const onGrab = e => { if (g3 && !gps.has(e.detail.player) && inBox(e.detail.x, e.detail.y) && !document.querySelector('.mm-bottle.is-dragging')) { gps.add(e.detail.player); g3.hold(e.detail.player, e.detail.x, e.detail.y); } };
+      const onMove = e => { if (g3 && gps.has(e.detail.player)) g3.move(e.detail.player, e.detail.x, e.detail.y); };
+      const onRel = e => { if (g3 && gps.has(e.detail.player)) { g3.release(e.detail.player); gps.delete(e.detail.player); } };
       document.addEventListener('gesture-grab', onGrab); document.addEventListener('gesture-move', onMove); document.addEventListener('gesture-release', onRel);
       addCleanup(() => { document.removeEventListener('gesture-grab', onGrab); document.removeEventListener('gesture-move', onMove); document.removeEventListener('gesture-release', onRel); });
     }

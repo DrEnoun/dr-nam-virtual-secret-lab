@@ -46,13 +46,27 @@ export function createGram3D(host, T) {
     <span class="mm-g3-tag is-gp" data-t="+">Gram +</span><span class="mm-g3-tag is-gn" data-t="-">Gram −</span>
     ${Object.entries(LABELS).map(([g, arr]) => arr.map(([id, n]) => `<span class="mm-g3-lab" data-g="${g}" data-id="${id}">${T(n)}</span>`).join('')).join('')}
     <div class="mm-g3-cap" id="g3cap">${T(['🔍 Zum masuk ke dinding sel', '🔍 Zooming into the cell wall'])}</div>
-    <button class="mm-g3-lbtn" type="button" data-target aria-pressed="true">🏷️ ${T(['Label', 'Labels'])}</button>`;
+    <div class="mm-g3-tools">
+      <button class="mm-g3-btn" type="button" data-target data-act="spin" aria-pressed="true">⏸ ${T(['Henti putar', 'Stop spin'])}</button>
+      <button class="mm-g3-btn" type="button" data-target data-act="out" aria-label="Zoom out">−</button>
+      <button class="mm-g3-btn" type="button" data-target data-act="in" aria-label="Zoom in">+</button>
+      <button class="mm-g3-btn mm-g3-lbtn" type="button" data-target data-act="lab" aria-pressed="true">🏷️ ${T(['Label', 'Labels'])}</button>
+    </div>`;
   host.appendChild(ui);
   const cap = ui.querySelector('#g3cap'), svgL = ui.querySelector('.mm-g3-lines'), lbtn = ui.querySelector('.mm-g3-lbtn');
   let showLabels = (host.clientWidth || 800) >= 520;
   const setLabels = on => { showLabels = on; lbtn.setAttribute('aria-pressed', String(on)); ui.classList.toggle('no-labels', !on); if (typeof resize === 'function') resize(); };
   setLabels(showLabels);
   lbtn.addEventListener('click', () => setLabels(!showLabels));
+  // spin on/off and zoom (buttons, mouse wheel, two-finger pinch)
+  let spin = !reduced, zoom = 1;
+  const spinBtn = ui.querySelector('[data-act="spin"]');
+  const setSpin = on => { spin = on; spinBtn.setAttribute('aria-pressed', String(on)); spinBtn.textContent = on ? '⏸ ' + T(['Henti putar', 'Stop spin']) : '▶ ' + T(['Putar', 'Spin']); };
+  setSpin(spin);
+  spinBtn.addEventListener('click', () => setSpin(!spin));
+  const setZoom = z => { zoom = THREE.MathUtils.clamp(z, 0.7, 3); if (typeof resize === 'function') resize(); };
+  ui.querySelector('[data-act="in"]').addEventListener('click', () => setZoom(zoom * 1.25));
+  ui.querySelector('[data-act="out"]').addEventListener('click', () => setZoom(zoom / 1.25));
 
   // ---------------------------------------------------------------- scene
   const scene = new THREE.Scene();
@@ -297,16 +311,29 @@ export function createGram3D(host, T) {
   var resize = () => {
     W = host.clientWidth || 1; H = host.clientHeight || 1; renderer.setSize(W, H, false); camera.aspect = W / H;
     const a = W / H, dist = (a < 1.2 ? 23 : a < 1.6 ? 16.5 : 14) * (showLabels && a < 1.6 ? 1.12 : 1);
-    camera.position.set(0, dist * 0.2, dist); camera.lookAt(0, -0.35, 0); camera.updateProjectionMatrix();
+    const d = dist / zoom;
+    camera.position.set(0, d * 0.2, d); camera.lookAt(0, -0.35, 0); camera.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(resize); ro.observe(host); resize();
   root.rotation.set(0.12, -0.28, 0);
   let held = null, lx = 0, ly = 0;
   const cv = renderer.domElement;
   const rot = (dx, dy) => { root.rotation.y = THREE.MathUtils.clamp(root.rotation.y + dx * 0.008, -1.1, 1.1); root.rotation.x = THREE.MathUtils.clamp(root.rotation.x + dy * 0.006, -0.3, 0.8); };
-  cv.addEventListener('pointerdown', e => { held = 'm'; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', e => { if (held === 'm') { rot(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY; } });
-  cv.addEventListener('pointerup', () => { held = null; });
+  const ptrs = new Map(); let pinch0 = 0, zoom0 = 1;
+  const spread = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  cv.addEventListener('pointerdown', e => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId);
+    if (ptrs.size === 2) { held = null; pinch0 = spread(); zoom0 = zoom; } else { held = 'm'; lx = e.clientX; ly = e.clientY; }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2 && pinch0 > 0) setZoom(zoom0 * spread() / pinch0);
+    else if (held === 'm') { rot(e.clientX - lx, e.clientY - ly); lx = e.clientX; ly = e.clientY; }
+  });
+  const upPtr = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; if (!ptrs.size) held = null; };
+  cv.addEventListener('pointerup', upPtr); cv.addEventListener('pointercancel', upPtr);
+  cv.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
 
   const v = new THREE.Vector3();
   const proj = (arr, grp) => { v.fromArray(typeof arr === 'function' ? arr() : arr).applyMatrix4(grp.matrixWorld).project(camera); return [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * H]; };
@@ -318,7 +345,8 @@ export function createGram3D(host, T) {
   const edgeOf = (c, side) => { let ext = side < 0 ? Infinity : -Infinity; for (const xx of [-SW / 2, SW / 2]) for (const yy of [Y.cytoBot, c.top]) for (const zz of [-SD / 2, SD / 2]) { const [sx] = proj([xx, yy, zz], c.g); ext = side < 0 ? Math.min(ext, sx) : Math.max(ext, sx); } return ext; };
   function placeLabels() {
     for (const k of ['+', '-']) { const c = cells[k]; const [tx, ty] = proj([0, c.top + 0.45, 0], c.g); tagEl[k].style.transform = `translate(${tx}px, ${ty}px) translate(-50%, -50%)`; }
-    if (!showLabels) return;
+    const zoomedIn = zoom > 1.35; ui.classList.toggle('is-zoomed', zoomedIn);
+    if (!showLabels || zoomedIn) return;
     for (const k of ['+', '-']) {
       const c = cells[k], side = k === '+' ? -1 : 1, edge = edgeOf(c, side) + side * 14;
       const pts = labEls.map((el, i) => ({ el, i })).filter(o => o.el.dataset.g === k)
@@ -338,10 +366,12 @@ export function createGram3D(host, T) {
     }
   }
   let raf = 0, t0 = performance.now(), sway = 0;
+  const hands = new Map(); let hPinch0 = 0, hZoom0 = 1;
+  const hSpread = () => { const [a, b] = [...hands.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const loop = now => {
     const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; tw.t += dt / tw.dur; tw.fn(Math.min(1, tw.t)); if (tw.t >= 1) { tweens.splice(i, 1); tw.res(); } }
-    if (!reduced && held === null) { sway += dt; root.rotation.y += Math.sin(sway * 0.35) * 0.0007; }
+    if (spin && held === null && !ptrs.size) { sway += dt; root.rotation.y = -0.28 + Math.sin(sway * 0.45) * 0.45; }
     root.updateMatrixWorld();
     renderer.render(scene, camera);
     placeLabels();
@@ -351,9 +381,10 @@ export function createGram3D(host, T) {
 
   return {
     play, reset, replay,
-    hold: (player, x, y) => { held = player; lx = x; ly = y; },
-    move: (player, x, y) => { if (held === player) { rot((x - lx) * 1.2, (y - ly) * 1.2); lx = x; ly = y; } },
-    release: player => { if (held === player) held = null; },
+    hold: (player, x, y) => { hands.set(player, { x, y }); if (hands.size === 2) { held = null; hPinch0 = hSpread(); hZoom0 = zoom; } else { held = player; lx = x; ly = y; } },
+    move: (player, x, y) => { if (!hands.has(player)) return; hands.set(player, { x, y }); if (hands.size === 2 && hPinch0 > 0) setZoom(hZoom0 * hSpread() / hPinch0); else if (held === player) { rot((x - lx) * 1.2, (y - ly) * 1.2); lx = x; ly = y; } },
+    release: player => { hands.delete(player); if (held === player) held = null; if (hands.size < 2) hPinch0 = 0; },
+    zoomBy: f => setZoom(zoom * f),
     get busy() { return busy; },
     get running() { return running; },
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); cloud.dispose(); scene.traverse(o => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); },

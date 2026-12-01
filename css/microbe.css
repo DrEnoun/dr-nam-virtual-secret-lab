@@ -265,9 +265,13 @@
 .mm-g3-tag.is-gp { background: #1d3f73; }
 .mm-g3-tag.is-gn { background: #8e1650; }
 .mm-g3-ui .mm-g3-cap { top: auto; bottom: 8px; background: rgba(255, 255, 255, .95); border: 1.5px solid #9fb2c8; color: #13263f; box-shadow: 0 2px 8px rgba(20, 40, 70, .15); }
-.mm-g3-lbtn { position: absolute; top: 8px; right: 8px; pointer-events: auto; font: 700 13px var(--font-body); color: #13263f; background: #fff; border: 1.5px solid #9fb2c8; border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+.mm-g3-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; pointer-events: auto; }
+.mm-g3-btn { font: 700 13px var(--font-body); color: #13263f; background: #fff; border: 1.5px solid #9fb2c8; border-radius: 999px; padding: 6px 12px; min-height: 38px; min-width: 38px; cursor: pointer; }
+.mm-g3-btn[data-act="in"], .mm-g3-btn[data-act="out"] { font-size: 20px; line-height: 1; padding: 4px 0; }
+.mm-g3-btn.is-aimed, .mm-g3-btn:hover { border-color: #231f20; }
 .mm-g3-lbtn[aria-pressed="true"] { background: #d4ff3a; border-color: #231f20; }
 .mm-g3-ui.no-labels .mm-g3-lab, .mm-g3-ui.no-labels .mm-g3-lines { display: none; }
 @media (max-width: 600px) { .mm-g3-ui .mm-g3-lab { display: block; } .mm-g3-ui.no-labels .mm-g3-lab { display: none; } .mm-slide--3d .mm-g3 { height: 56vh; } }
 .mm-main--wide { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 @media (max-width: 900px) { .mm-main--wide { grid-template-columns: minmax(0, 1fr); } }
+.mm-g3-ui.is-zoomed .mm-g3-lab, .mm-g3-ui.is-zoomed .mm-g3-lines { display: none; }
